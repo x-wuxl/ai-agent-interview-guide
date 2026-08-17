@@ -1,18 +1,62 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 
 const base = '/ai-agent-interview-guide/'
+const qbDir = 'question-bank'
+
+// 每个分类目录 -> 该分类下的题目文件（index.md 除外）
+function categoryItems(dir) {
+  try {
+    return readdirSync(join(__dirname, '..', qbDir, dir))
+      .filter((f) => f.endsWith('.md') && f !== 'index.md')
+      .sort()
+      .map((f) => {
+        const slug = f.replace(/\.md$/, '')
+        let text = slug
+        try {
+          const raw = readFileSync(
+            join(__dirname, '..', qbDir, dir, f),
+            'utf8',
+          )
+          const m = raw.match(/^title:\s*(.+)$/m)
+          if (m) text = m[1].replace(/["'`]/g, '').trim()
+        } catch {
+          /* fallback to slug */
+        }
+        return { text, link: `/${qbDir}/${dir}/${slug}` }
+      })
+  } catch {
+    return []
+  }
+}
 
 const categories = [
-  { text: 'LLM 基础', link: '/question-bank/fundamentals/' },
-  { text: 'Agent 设计', link: '/question-bank/agent-design/' },
-  { text: '工具与 MCP', link: '/question-bank/tools-mcp/' },
-  { text: 'RAG', link: '/question-bank/rag/' },
-  { text: '记忆', link: '/question-bank/memory/' },
-  { text: '多 Agent', link: '/question-bank/multi-agent/' },
-  { text: '评估', link: '/question-bank/evaluation/' },
-  { text: '工程实践', link: '/question-bank/engineering/' },
-  { text: '安全', link: '/question-bank/security/' },
-  { text: '系统设计', link: '/question-bank/system-design/' },
+  { text: 'LLM 基础', dir: 'fundamentals' },
+  { text: 'Agent 设计', dir: 'agent-design' },
+  { text: '工具与 MCP', dir: 'tools-mcp' },
+  { text: 'RAG', dir: 'rag' },
+  { text: '记忆', dir: 'memory' },
+  { text: '多 Agent', dir: 'multi-agent' },
+  { text: '评估', dir: 'evaluation' },
+  { text: '工程实践', dir: 'engineering' },
+  { text: '安全', dir: 'security' },
+  { text: '系统设计', dir: 'system-design' },
+]
+
+const categoryLinks = categories.map((c) => ({
+  text: c.text,
+  link: `/${qbDir}/${c.dir}/`,
+}))
+
+// 侧边栏：每个分类作为分组，其下挂该分类的实际题目
+const sidebar = [
+  { text: '首页', link: '/' },
+  ...categories.map((c) => ({
+    text: c.text,
+    collapsed: true,
+    items: categoryItems(c.dir),
+  })),
 ]
 
 export default defineConfig({
@@ -27,16 +71,10 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      ...categories.slice(0, 4),
-      { text: '更多分类', items: categories.slice(4) },
+      ...categoryLinks.slice(0, 4),
+      { text: '更多分类', items: categoryLinks.slice(4) },
     ],
-    sidebar: [
-      { text: '首页', link: '/' },
-      {
-        text: '题库',
-        items: categories.map((c) => ({ text: c.text, link: c.link })),
-      },
-    ],
+    sidebar,
     search: {
       provider: 'local',
     },
@@ -56,3 +94,4 @@ export default defineConfig({
     },
   },
 })
+
