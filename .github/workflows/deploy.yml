@@ -24,7 +24,7 @@ jobs:
           node-version: 20
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 11.22.0
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Run content validation
@@ -46,3 +46,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
