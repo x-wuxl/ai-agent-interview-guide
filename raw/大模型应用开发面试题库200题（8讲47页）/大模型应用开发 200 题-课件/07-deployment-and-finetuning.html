@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>第七章：边缘部署、推理加速与 LoRA 微调篇（Q161-Q180）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" id="theme">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1e293b;
+            --accent-color: #2563eb;
+            --accent-2: #7c3aed;
+            --accent-3: #059669;
+            --border-color: #e2e8f0;
+            --card-bg: rgba(241, 245, 249, 0.7);
+        }
+        body { background: radial-gradient(circle at 30% 20%, #ffffff 0%, #f8fafc 60%, #f1f5f9 100%); }
+        .reveal { font-family: 'Noto Sans SC', sans-serif; color: var(--text-color); }
+
+        /* Typography */
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Noto Sans SC', sans-serif;
+            text-transform: none; letter-spacing: normal; word-break: break-word;
+        }
+        .reveal h1.main-title { font-weight: 900; color: #0f172a; font-size: 2.8em; text-shadow: 0 4px 24px rgba(37,99,235,0.18); margin-bottom: 0.3em; }
+        .reveal .main-subtitle { font-weight: 300; color: #64748b; font-size: 1.1em; line-height: 1.6; max-width: 800px; margin: 0 auto; }
+
+        .reveal h2.section-h2 {
+            color: transparent; background: linear-gradient(90deg, var(--accent-color), var(--accent-2));
+            -webkit-background-clip: text; background-clip: text;
+            font-weight: 800; font-size: 2.2em; border-bottom: 2px solid var(--border-color); padding-bottom: 0.3em; display: inline-block;
+        }
+        .reveal h3.section-h3 { color: #0f172a; font-weight: 700; font-size: 1.5em; text-align: left; border-left: 4px solid var(--accent-color); padding-left: 0.6em; margin-bottom: 1em; }
+
+        .reveal p, .reveal li { font-size: 0.95em; line-height: 1.7; text-align: left; margin-bottom: 0.8em; word-break: break-word; }
+        .reveal strong { color: #1d4ed8; font-weight: 700; }
+        .reveal em { color: #475569; }
+
+        /* Layouts */
+        .title-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: center; }
+        .content-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: flex-start; padding: 2% 5% !important; }
+        .slide-content-wrapper { width: 100%; max-height: 86vh; overflow-y: auto; padding-right: 15px; }
+        .content-slide.present .slide-content-wrapper > * { animation: fadeUp 0.5s ease both; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px);} to { opacity: 1; transform: none;} }
+
+        /* Scrollbar */
+        .slide-content-wrapper::-webkit-scrollbar { width: 6px; }
+        .slide-content-wrapper::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+        /* Badges & Hints */
+        .label-badge, .chapter-badge {
+            background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); color: var(--accent-color);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.6em; font-weight: 700; margin-bottom: 2em; letter-spacing: 2px;
+        }
+        .scroll-hint { margin-top: 4em; font-size: 0.6em; color: #94a3b8; opacity: 0.9; }
+
+        /* Blockquotes */
+        .reveal blockquote {
+            width: 100%; text-align: left; margin: 1em 0; padding: 1em 1.5em;
+            background: var(--card-bg); border-left: 4px solid var(--accent-color);
+            border-radius: 0 8px 8px 0; font-style: normal; font-size: 0.9em; box-shadow: none;
+        }
+
+        /* Inline Code */
+        .reveal code { font-family: 'Fira Code', monospace; background: #f1f5f9; color: #db2777; padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.85em; }
+
+        /* Mac Window Code Blocks */
+        .mac-window {
+            background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;
+            margin: 1em 0; width: 100%; box-shadow: 0 8px 24px rgba(15,23,42,0.10); overflow: hidden; text-align: left;
+        }
+        .mac-header { background: #eef2f7; padding: 8px 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e2e8f0; }
+        .mac-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .mac-lang { margin-left: auto; color: #94a3b8; font-size: 0.6em; font-family: 'Fira Code', monospace; text-transform: uppercase; }
+        .reveal pre { margin: 0; width: 100%; box-shadow: none; display: block; }
+        .reveal pre code {
+            padding: 1.2em; font-size: 0.75em; line-height: 1.5; font-family: 'Fira Code', monospace;
+            background: transparent; color: inherit; max-height: 55vh; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+        }
+
+        /* Tables + Bars */
+        .table-wrapper { width: 100%; overflow-x: auto; margin: 1em 0; }
+        .reveal table.data-table { width: 100%; margin: 0; font-size: 0.8em; border-collapse: collapse; }
+        .reveal table.data-table th { background: rgba(37,99,235,0.08); color: #1e293b; font-weight: 700; padding: 10px 14px; border-bottom: 2px solid var(--accent-color); text-align: left; }
+        .reveal table.data-table td { padding: 9px 14px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        .reveal table.data-table tr:nth-child(even) { background: rgba(15,23,42,0.02); }
+        .reveal table.data-table tr:hover { background: rgba(37,99,235,0.06); }
+        .bar-cell { min-width: 160px; }
+        .bar-val { font-weight: 600; color: #1d4ed8; margin-bottom: 4px; }
+        .bar-track { height: 7px; background: rgba(15,23,42,0.08); border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-color), var(--accent-2)); box-shadow: 0 0 6px rgba(37,99,235,0.35); }
+
+        /* KPI Cards */
+        .kpi-grid { display: flex; flex-wrap: wrap; gap: 16px; width: 100%; margin: 0.8em 0; }
+        .kpi-card {
+            flex: 1 1 160px; min-width: 150px; padding: 18px 20px; border-radius: 14px;
+            background: linear-gradient(145deg, rgba(37,99,235,0.07), rgba(124,58,237,0.05));
+            border: 1px solid rgba(37,99,235,0.18); box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+        }
+        .kpi-value { font-size: 2.1em; font-weight: 900; line-height: 1; color: #0f172a; background: linear-gradient(90deg,#2563eb,#7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .kpi-unit { font-size: 0.45em; font-weight: 700; margin-left: 4px; -webkit-text-fill-color: #64748b; }
+        .kpi-label { margin-top: 8px; font-size: 0.8em; font-weight: 700; color: #1e293b; }
+        .kpi-desc { margin-top: 4px; font-size: 0.7em; color: #64748b; line-height: 1.4; }
+
+        /* Callouts */
+        .callout { display: flex; gap: 14px; width: 100%; margin: 1em 0; padding: 14px 18px; border-radius: 12px; text-align: left; background: var(--card-bg); border: 1px solid var(--border-color); }
+        .callout-icon { font-size: 1.4em; line-height: 1.4; }
+        .callout-body { flex: 1; font-size: 0.85em; }
+        .callout-body :first-child { margin-top: 0; } .callout-body :last-child { margin-bottom: 0; }
+        .callout-tip { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+        .callout-note { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-info { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-warning { border-left: 4px solid #fbbf24; background: rgba(251,191,36,0.08); }
+        .callout-danger { border-left: 4px solid #f87171; background: rgba(248,113,113,0.08); }
+        .callout-success { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+
+        /* Mermaid */
+        .mermaid-wrap { width: 100%; display: flex; justify-content: center; margin: 0.5em 0; }
+        .reveal .mermaid { background: transparent; font-size: 0.9em; max-height: 70vh; }
+        .reveal .mermaid svg { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+            
+        <section class="title-slide">
+            <div class="label-badge">大模型应用开发 200 题 · 章节 07</div>
+            <h1 class="main-title">第七章：边缘部署、推理加速与 LoRA 微调篇（Q161-Q180）</h1>
+            <div class="main-subtitle">不是所有场景都能用 API——本地部署、推理优化和微调是高级面试的常见话题</div>
+            <div class="scroll-hint">
+                <p>按 <strong>Space</strong> 键查看全景鸟瞰视图</p>
+                <p>按 <strong>↓</strong> 或 <strong>→</strong> 键开始阅读</p>
+            </div>
+        </section>
+    <section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q161：vLLM 是什么？为什么能比 HuggingFace Transformers 快 3-5 倍？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>核心技术</strong>：PagedAttention（分页注意力）</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>维度</th><th>HuggingFace</th><th>vLLM</th></tr></thead><tbody><tr><td>KV Cache 管理</td><td>预分配连续内存</td><td><strong>分页管理（类虚拟内存）</strong></td></tr><tr><td>显存利用率</td><td>40-60%</td><td><strong>90%+</strong></td></tr><tr><td>批处理</td><td>静态 batch</td><td><strong>连续批处理（Continuous Batching）</strong></td></tr><tr><td>吞吐量（Llama-7B）</td><td>~50 tokens/s</td><td><strong>~200 tokens/s</strong></td></tr><tr><td>并发请求</td><td>需排队</td><td><strong>动态调度</strong></td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>PagedAttention 原理</strong>：把 KV Cache 切成固定大小的&quot;页&quot;（类似操作系统的虚拟内存页），不需要连续内存。这样不同请求可以共享物理内存页，极大减少显存浪费。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q162：本地部署大模型有哪些方案？怎么选？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>方案</th><th>优势</th><th>劣势</th><th>适合</th></tr></thead><tbody><tr><td><strong>vLLM</strong></td><td>最高吞吐、连续批处理</td><td>需要 GPU</td><td><strong>生产首选</strong></td></tr><tr><td><strong>Ollama</strong></td><td>极简安装、一行命令跑</td><td>性能一般</td><td><strong>开发/个人</strong></td></tr><tr><td>llama.cpp</td><td>CPU 也能跑、极致优化</td><td>功能有限</td><td>边缘/嵌入式</td></tr><tr><td>TGI</td><td>HuggingFace 官方、生态好</td><td>配置复杂</td><td>HF 重度用户</td></tr><tr><td>SGLang</td><td>极高并发、前沿优化</td><td>社区小</td><td>前沿研究</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>选型决策树</strong>：</p>
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">有 GPU？
+  ├── 是 → 生产环境？
+  │         ├── 是 → vLLM（高吞吐+连续批处理）
+  │         └── 否 → Ollama（简单方便）
+  └── 否 → CPU 够强？
+           ├── 是 → llama.cpp（CPU 推理优化）
+           └── 否 → 老实用云端 API 吧</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q163：量化（Quantization）是什么？Q4、Q8、FP16 有什么区别？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>精度</th><th>每参数占用</th><th>7B 模型显存</th><th>速度</th><th>质量损失</th></tr></thead><tbody><tr><td>FP16</td><td class="bar-cell">
+                    <div class="bar-val">2 字节</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td><td>14 GB</td><td>基线</td><td>0%</td></tr><tr><td>INT8 (Q8)</td><td class="bar-cell">
+                    <div class="bar-val">1 字节</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:50%"></div></div>
+                </td><td>7 GB</td><td>+20%</td><td>1-2%</td></tr><tr><td><strong>INT4 (Q4)</strong></td><td class="bar-cell">
+                    <div class="bar-val">0.5 字节</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:25%"></div></div>
+                </td><td><strong>3.5 GB</strong></td><td><strong>+40%</strong></td><td><strong>3-5%</strong></td></tr><tr><td>GPTQ</td><td class="bar-cell">
+                    <div class="bar-val">~0.5 字节</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:25%"></div></div>
+                </td><td>3.5 GB</td><td>+30%</td><td>3-5%</td></tr><tr><td>AWQ</td><td class="bar-cell">
+                    <div class="bar-val">~0.5 字节</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:25%"></div></div>
+                </td><td>3.5 GB</td><td>+35%</td><td>2-4%</td></tr><tr><td>GGUF (llama.cpp)</td><td>可变</td><td>灵活</td><td>CPU 优化</td><td>3-8%</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>面试标准答案</strong>：Q4 量化将 7B 模型从 14GB 压缩到 3.5GB（降低 75%），质量损失仅 3-5%——几乎可以忽略。这是在消费级 GPU（RTX 3060 12GB）上运行大模型的关键技术。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q164：什么是 LoRA？和全参数微调有什么区别？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>维度</th><th>全参数微调</th><th>LoRA</th><th>QLoRA</th></tr></thead><tbody><tr><td>可训练参数量</td><td>100%</td><td class="bar-cell">
+                    <div class="bar-val"><strong>0.1-1%</strong></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+                </td><td><strong>0.1-1%</strong></td></tr><tr><td>显存需求（7B）</td><td>60+ GB</td><td class="bar-cell">
+                    <div class="bar-val"><strong>16 GB</strong></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td><td><strong>6 GB</strong></td></tr><tr><td>训练速度</td><td>慢</td><td class="bar-cell">
+                    <div class="bar-val">快 3-5 倍</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+                </td><td>快 5-10 倍</td></tr><tr><td>质量</td><td>最好</td><td>接近全参数</td><td>略低于 LoRA</td></tr><tr><td>适合</td><td>不差钱、追求极致</td><td><strong>生产首选</strong></td><td><strong>显存有限</strong></td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>LoRA 原理</strong>（一句话）：在每个 Transformer 层旁边插入一个低秩矩阵（rank 8-64），只训练这个小矩阵，冻结原始大矩阵。效果接近全参数微调，但只需要训练万分之一的参数。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q165：微调大模型需要多少数据？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>任务</th><th>最少数据量</th><th>推荐数据量</th><th>数据质量要求</th></tr></thead><tbody><tr><td>风格调整</td><td class="bar-cell">
+                    <div class="bar-val">50-100 条</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:10%"></div></div>
+                </td><td>200-500 条</td><td>高</td></tr><tr><td>领域知识注入</td><td class="bar-cell">
+                    <div class="bar-val">500-1000 条</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td><td>2000-5000 条</td><td>高</td></tr><tr><td>分类任务</td><td class="bar-cell">
+                    <div class="bar-val">100-300 条/类</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:20%"></div></div>
+                </td><td>500-1000 条/类</td><td>中</td></tr><tr><td>Function Calling</td><td class="bar-cell">
+                    <div class="bar-val">200-500 条</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:40%"></div></div>
+                </td><td>1000-3000 条</td><td><strong>极高</strong></td></tr><tr><td>对话风格</td><td class="bar-cell">
+                    <div class="bar-val">100-300 条</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:20%"></div></div>
+                </td><td>500-1000 条</td><td>高</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<blockquote>
+<p><strong>面试重点</strong>：数据质量比数量重要 10 倍。100 条精心标注的高质量数据 &gt; 10000 条自动生成的低质量数据。</p>
+</blockquote>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q166-Q170：微调深度</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q166</strong>：微调数据格式是什么样的？
+→ Chat 格式（最常用）：</p>
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">json</span>
+                </div>
+                <pre><code class="language-json">{&quot;messages&quot;: [
+  {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;你是金融分析师&quot;},
+  {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;分析一下茅台Q3财报&quot;},
+  {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;茅台Q3营收...&quot;}
+]}</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q167</strong>：什么是&quot;灾难性遗忘&quot;？怎么避免？
+→ 微调后模型忘记了预训练时学到的通用能力。解决：① 混入 5-10% 的通用数据 ② 降低学习率 ③ 用 LoRA（只改少量参数） ④ 评估时对比通用 benchmark 是否退化。</p>
+
+
+<p><strong>Q168</strong>：微调 vs RAG，什么时候用微调？
+→ <strong>RAG 优先</strong>——用于让模型&quot;知道新知识&quot;。微调用于改变模型的&quot;行为方式&quot;（如输出格式、语气风格、推理模式）。如果用户说&quot;我们要让模型知道公司文档内容&quot;→ 用 RAG。如果说&quot;我们要让模型用公文风格回答&quot;→ 用微调。</p>
+
+
+<p><strong>Q169</strong>：如何评估微调效果？
+→ 三维度：① 目标任务质量（微调后是否达标）② 通用能力（是否灾难性遗忘）③ 安全性（是否学到了有害模式）。建议准备 100 条验证集 + 50 条通用测试集 + 20 条安全测试集。</p>
+
+
+<p><strong>Q170</strong>：DPO 和 PPO 有什么区别？
+→ PPO 需要单独训练一个 Reward Model，然后用 RL 优化策略。DPO 直接用偏好数据（A 比 B 好）优化策略，<strong>不需要 Reward Model</strong>。DPO 更简单、更稳定，是 2026 年的主流对齐方法。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q171-Q175：推理优化</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q171</strong>：Speculative Decoding（推测解码）是什么？
+→ 用一个小模型（如 Llama-1B）快速生成多个候选 Token，再用大模型（如 Llama-70B）一次性验证。如果猜对了直接接受（节省时间），猜错了回退。理论加速 2-3 倍。</p>
+
+
+<p><strong>Q172</strong>：KV Cache 的大小怎么计算？
+→ <code>KV Cache Size = 2 × 层数 × 隐藏维度 × 序列长度 × 精度字节数</code>。Llama-7B (32 层, 4096 维) 处理 4096 Token 的 KV Cache ≈ 2GB（FP16）。这就是为什么长上下文需要大量显存。</p>
+
+
+<p><strong>Q173</strong>：什么是 Flash Attention？为什么重要？
+→ Flash Attention 通过&quot;分块计算 + IO 感知&quot;优化了 Attention 的计算。不在 HBM（高带宽内存）和 SRAM（片上缓存）之间来回搬运大矩阵，而是分块在 SRAM 中完成计算。速度提升 2-4 倍，内存降低 5-20 倍。</p>
+
+
+<p><strong>Q174</strong>：Continuous Batching 和 Static Batching 有什么区别？
+→ Static Batching：所有请求等最慢的那个完成才返回。Continuous Batching：每个请求完成后立即释放资源，新请求立即加入。vLLM 的 Continuous Batching 让 GPU 利用率从 30% 提升到 80%+。</p>
+
+
+<p><strong>Q175</strong>：如何评估本地部署模型的性能？
+→ 三个核心指标：① TTFT（首 Token 延迟）② TPS（每秒 Token 生成速度）③ 最大并发数。用 <code>litellm benchmark</code> 或自建压测脚本测试。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q176-Q180 快速过</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q176</strong>：GGUF 和 SafeTensors 格式的区别？→ GGUF 是 llama.cpp 的格式（CPU 优化，支持部分层量化），SafeTensors 是 HuggingFace 标准格式（GPU 优化，安全加载）。</p>
+
+
+<p><strong>Q177</strong>：如何在不同精度之间做权衡？→ FP16 质量最好但显存大；Q4/Q8 显存小但有质量损失。建议：先用 Q4 跑通，如果质量不够再升到 Q8 或 FP16。</p>
+
+
+<p><strong>Q178</strong>：什么是 MoE（Mixture of Experts）？→ 模型分成多个&quot;专家&quot;子网络，每次只激活其中 2-3 个。Mixtral 8x7B 参数量 46B 但每次只用 12B，速度接近 12B 但质量接近 46B。</p>
+
+
+<p><strong>Q179</strong>：Function Calling 微调需要注意什么？→ 数据必须包含&quot;不需要调工具&quot;的负样本（占 20-30%），否则模型会过度调用工具。</p>
+
+
+<p><strong>Q180</strong>：边缘部署（手机/IoT）的大模型方案？→ Phi-3-mini (3.8B) / Qwen2.5-1.5B + INT4 量化，可在手机端 2GB 内存运行。或用 MLC-LLM / llama.cpp 做端侧推理。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">本章小结</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>核心考点</th><th>高频关键词</th></tr></thead><tbody><tr><td>推理引擎</td><td>vLLM, Ollama, llama.cpp, PagedAttention</td></tr><tr><td>量化</td><td>Q4/Q8, GPTQ, AWQ, GGUF</td></tr><tr><td>微调</td><td>LoRA/QLoRA, 灾难性遗忘, DPO vs PPO</td></tr><tr><td>推理优化</td><td>Flash Attention, Speculative Decoding, Continuous Batching</td></tr><tr><td>本地部署</td><td>显存计算, KV Cache, 并发测试</td></tr></tbody></table></div>
+                </div>
+            </section>
+</section>
+
+        <section class="title-slide">
+            <h1 class="main-title" style="color: #2563eb">THANKS</h1>
+            <div class="main-subtitle">第七章：边缘部署、推理加速与 LoRA 微调篇（Q161-Q180） · 完</div>
+        </section>
+    
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/zoom/zoom.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, center: false, controls: true, progress: true,
+            transition: 'slide', backgroundTransition: 'fade', slideNumber: 'c/t',
+            width: 1280, height: 720, margin: 0.08,
+            plugins: [ RevealHighlight, RevealZoom ]
+        });
+        
+    </script>
+</body>
+</html>

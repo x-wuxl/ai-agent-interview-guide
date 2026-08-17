@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>第八章：企业真实落地系统设计大题精解（Q181-Q200）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" id="theme">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1e293b;
+            --accent-color: #2563eb;
+            --accent-2: #7c3aed;
+            --accent-3: #059669;
+            --border-color: #e2e8f0;
+            --card-bg: rgba(241, 245, 249, 0.7);
+        }
+        body { background: radial-gradient(circle at 30% 20%, #ffffff 0%, #f8fafc 60%, #f1f5f9 100%); }
+        .reveal { font-family: 'Noto Sans SC', sans-serif; color: var(--text-color); }
+
+        /* Typography */
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Noto Sans SC', sans-serif;
+            text-transform: none; letter-spacing: normal; word-break: break-word;
+        }
+        .reveal h1.main-title { font-weight: 900; color: #0f172a; font-size: 2.8em; text-shadow: 0 4px 24px rgba(37,99,235,0.18); margin-bottom: 0.3em; }
+        .reveal .main-subtitle { font-weight: 300; color: #64748b; font-size: 1.1em; line-height: 1.6; max-width: 800px; margin: 0 auto; }
+
+        .reveal h2.section-h2 {
+            color: transparent; background: linear-gradient(90deg, var(--accent-color), var(--accent-2));
+            -webkit-background-clip: text; background-clip: text;
+            font-weight: 800; font-size: 2.2em; border-bottom: 2px solid var(--border-color); padding-bottom: 0.3em; display: inline-block;
+        }
+        .reveal h3.section-h3 { color: #0f172a; font-weight: 700; font-size: 1.5em; text-align: left; border-left: 4px solid var(--accent-color); padding-left: 0.6em; margin-bottom: 1em; }
+
+        .reveal p, .reveal li { font-size: 0.95em; line-height: 1.7; text-align: left; margin-bottom: 0.8em; word-break: break-word; }
+        .reveal strong { color: #1d4ed8; font-weight: 700; }
+        .reveal em { color: #475569; }
+
+        /* Layouts */
+        .title-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: center; }
+        .content-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: flex-start; padding: 2% 5% !important; }
+        .slide-content-wrapper { width: 100%; max-height: 86vh; overflow-y: auto; padding-right: 15px; }
+        .content-slide.present .slide-content-wrapper > * { animation: fadeUp 0.5s ease both; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px);} to { opacity: 1; transform: none;} }
+
+        /* Scrollbar */
+        .slide-content-wrapper::-webkit-scrollbar { width: 6px; }
+        .slide-content-wrapper::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+        /* Badges & Hints */
+        .label-badge, .chapter-badge {
+            background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); color: var(--accent-color);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.6em; font-weight: 700; margin-bottom: 2em; letter-spacing: 2px;
+        }
+        .scroll-hint { margin-top: 4em; font-size: 0.6em; color: #94a3b8; opacity: 0.9; }
+
+        /* Blockquotes */
+        .reveal blockquote {
+            width: 100%; text-align: left; margin: 1em 0; padding: 1em 1.5em;
+            background: var(--card-bg); border-left: 4px solid var(--accent-color);
+            border-radius: 0 8px 8px 0; font-style: normal; font-size: 0.9em; box-shadow: none;
+        }
+
+        /* Inline Code */
+        .reveal code { font-family: 'Fira Code', monospace; background: #f1f5f9; color: #db2777; padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.85em; }
+
+        /* Mac Window Code Blocks */
+        .mac-window {
+            background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;
+            margin: 1em 0; width: 100%; box-shadow: 0 8px 24px rgba(15,23,42,0.10); overflow: hidden; text-align: left;
+        }
+        .mac-header { background: #eef2f7; padding: 8px 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e2e8f0; }
+        .mac-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .mac-lang { margin-left: auto; color: #94a3b8; font-size: 0.6em; font-family: 'Fira Code', monospace; text-transform: uppercase; }
+        .reveal pre { margin: 0; width: 100%; box-shadow: none; display: block; }
+        .reveal pre code {
+            padding: 1.2em; font-size: 0.75em; line-height: 1.5; font-family: 'Fira Code', monospace;
+            background: transparent; color: inherit; max-height: 55vh; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+        }
+
+        /* Tables + Bars */
+        .table-wrapper { width: 100%; overflow-x: auto; margin: 1em 0; }
+        .reveal table.data-table { width: 100%; margin: 0; font-size: 0.8em; border-collapse: collapse; }
+        .reveal table.data-table th { background: rgba(37,99,235,0.08); color: #1e293b; font-weight: 700; padding: 10px 14px; border-bottom: 2px solid var(--accent-color); text-align: left; }
+        .reveal table.data-table td { padding: 9px 14px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        .reveal table.data-table tr:nth-child(even) { background: rgba(15,23,42,0.02); }
+        .reveal table.data-table tr:hover { background: rgba(37,99,235,0.06); }
+        .bar-cell { min-width: 160px; }
+        .bar-val { font-weight: 600; color: #1d4ed8; margin-bottom: 4px; }
+        .bar-track { height: 7px; background: rgba(15,23,42,0.08); border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-color), var(--accent-2)); box-shadow: 0 0 6px rgba(37,99,235,0.35); }
+
+        /* KPI Cards */
+        .kpi-grid { display: flex; flex-wrap: wrap; gap: 16px; width: 100%; margin: 0.8em 0; }
+        .kpi-card {
+            flex: 1 1 160px; min-width: 150px; padding: 18px 20px; border-radius: 14px;
+            background: linear-gradient(145deg, rgba(37,99,235,0.07), rgba(124,58,237,0.05));
+            border: 1px solid rgba(37,99,235,0.18); box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+        }
+        .kpi-value { font-size: 2.1em; font-weight: 900; line-height: 1; color: #0f172a; background: linear-gradient(90deg,#2563eb,#7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .kpi-unit { font-size: 0.45em; font-weight: 700; margin-left: 4px; -webkit-text-fill-color: #64748b; }
+        .kpi-label { margin-top: 8px; font-size: 0.8em; font-weight: 700; color: #1e293b; }
+        .kpi-desc { margin-top: 4px; font-size: 0.7em; color: #64748b; line-height: 1.4; }
+
+        /* Callouts */
+        .callout { display: flex; gap: 14px; width: 100%; margin: 1em 0; padding: 14px 18px; border-radius: 12px; text-align: left; background: var(--card-bg); border: 1px solid var(--border-color); }
+        .callout-icon { font-size: 1.4em; line-height: 1.4; }
+        .callout-body { flex: 1; font-size: 0.85em; }
+        .callout-body :first-child { margin-top: 0; } .callout-body :last-child { margin-bottom: 0; }
+        .callout-tip { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+        .callout-note { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-info { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-warning { border-left: 4px solid #fbbf24; background: rgba(251,191,36,0.08); }
+        .callout-danger { border-left: 4px solid #f87171; background: rgba(248,113,113,0.08); }
+        .callout-success { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+
+        /* Mermaid */
+        .mermaid-wrap { width: 100%; display: flex; justify-content: center; margin: 0.5em 0; }
+        .reveal .mermaid { background: transparent; font-size: 0.9em; max-height: 70vh; }
+        .reveal .mermaid svg { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+            
+        <section class="title-slide">
+            <div class="label-badge">大模型应用开发 200 题 · 章节 08</div>
+            <h1 class="main-title">第八章：企业真实落地系统设计大题精解（Q181-Q200）</h1>
+            <div class="main-subtitle">面试终极 Boss：手画架构图，从 0 设计一个大模型应用系统。这 20 道大题决定你的 offer 级别</div>
+            <div class="scroll-hint">
+                <p>按 <strong>Space</strong> 键查看全景鸟瞰视图</p>
+                <p>按 <strong>↓</strong> 或 <strong>→</strong> 键开始阅读</p>
+            </div>
+        </section>
+    <section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q181：设计一个高并发智能客服系统（DAU 100 万）</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>需求</strong>：支持 100 万 DAU 的 7×24 智能客服，能自动回答 80% 的问题，剩余 20% 转人工。</p>
+
+
+<p><strong>架构设计</strong>：</p>
+
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">[用户] → [负载均衡 (Nginx)]
+            ↓
+    [API Gateway (限流/鉴权)]
+            ↓
+    [意图分类器 (BERT/LLM)]
+        ├── FAQ 类 → [RAG 系统] → 自动回答
+        ├── 订单类 → [Agent + 工具] → 查询/操作订单系统
+        ├── 投诉类 → [转人工] + 自动生成工单
+        └── 闲聊类 → [通用对话模型] → 回复
+            ↓
+    [安全过滤层 (Llama-Guard)]
+            ↓
+    [响应缓存 (Redis)]
+            ↓
+    [用户]</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>关键设计决策</strong>：</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>决策点</th><th>选择</th><th>理由</th></tr></thead><tbody><tr><td>意图分类</td><td>先用小模型分类，再路由</td><td>比直接用 LLM 处理所有请求便宜 100 倍</td></tr><tr><td>FAQ 回答</td><td>RAG（不用 LLM 生成）</td><td>FAQ 答案固定，检索即可，不需要生成</td></tr><tr><td>缓存策略</td><td>相似问题缓存</td><td>80% 的问题是重复的，命中缓存无需调 LLM</td></tr><tr><td>模型选择</td><td>GPT-4o-mini / DeepSeek</td><td>客服场景不需要最强模型，性价比优先</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>容量规划</strong>：</p>
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">100 万 DAU × 平均 3 轮对话 = 300 万次/天
+  → 300 万 / 86400 秒 ≈ 35 QPS（平均）
+  → 峰值（晚 8-10 点）≈ 100 QPS
+  → 其中 60% 命中缓存 = 实际 LLM 调用 40 QPS
+
+40 QPS × 1000 tokens/次 × $0.15/1M = $0.006/秒 = $518/天 = ¥3,600/天
+月成本 ≈ ¥108,000（可接受，vs 人工客服 100 人 × ¥8,000 = ¥800,000/月）</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q182：设计一个 Text2SQL 智能数据分析平台</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>需求</strong>：让业务人员用自然语言查询数据库（如&quot;上个月华东区销售额最高的产品是什么&quot;）。</p>
+
+
+<p><strong>架构设计</strong>：</p>
+
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">[用户自然语言查询]
+        ↓
+[查询理解 + 路由]
+  ├── 简单统计 → Text2SQL Pipeline
+  └── 复杂分析 → RAG + 分析报告生成
+        ↓
+[Text2SQL Pipeline]:
+  [Schema 裁剪] → 只暴露相关表的 DDL
+        ↓
+  [LLM 生成 SQL]
+        ↓
+  [SQL 安全检查] → 只允许 SELECT，禁止写操作
+        ↓
+  [只读连接执行]
+        ↓
+  [结果格式化] → LLM 将查询结果转为自然语言
+        ↓
+  [返回用户]</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>安全红线</strong>（面试必提！）：</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>#</th><th>安全措施</th><th>原因</th></tr></thead><tbody><tr><td>1</td><td><strong>只允许 SELECT</strong></td><td>防止 LLM 生成 DELETE/DROP</td></tr><tr><td>2</td><td><strong>只读数据库账号</strong></td><td>即使 SQL 安全检查被绕过也无法写入</td></tr><tr><td>3</td><td><strong>LIMIT 限制</strong></td><td>防止返回百万行数据</td></tr><tr><td>4</td><td><strong>禁止注释和分号</strong></td><td>防止 SQL 注入</td></tr><tr><td>5</td><td><strong>白名单表</strong></td><td>只暴露业务表，不暴露系统表</td></tr><tr><td>6</td><td><strong>超时限制</strong></td><td>防止慢查询拖垮数据库</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q183：设计一个企业私有知识库问答系统</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>架构要点</strong>（面试常考的完整 Pipeline）：</p>
+
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">[文档上传] → [Marker/Docling 解析] → [语义切片 + Parent-Child]
+    → [BGE-M3 向量化] → [Milvus 存储 + ES BM25 索引]
+
+[用户查询] → [Query Rewriting] → [Hybrid 检索 (Top-20)]
+    → [BGE-Reranker 精排 (Top-5)] → [LLM 生成 + 引用来源]
+    → [Ragas 评估 + LangSmith 追踪]</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>面试加分点</strong>：</p>
+
+<ol>
+<li>提到 <strong>Parent-Child Chunking</strong>（精准检索+完整上下文）</li>
+<li>提到 <strong>Hybrid 检索 + RRF 融合</strong>（向量+BM25 互补）</li>
+<li>提到 <strong>BGE-Reranker</strong> 过滤噪声（Top-5 Precision 从 48%→89%）</li>
+<li>提到 <strong>Ragas 评估闭环</strong>（不是一次上线就完事，要持续迭代）</li>
+</ol>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q184：设计一个多 Agent 协作的自动化研报生成系统</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Agent 团队配置</strong>：</p>
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">[Supervisor]
+  ├── Researcher（搜索+收集信息）
+  ├── Analyst（数据分析+生成图表）
+  ├── Writer（撰写报告）
+  └── Reviewer（质量审查）</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>关键设计点</strong>：</p>
+
+<ul>
+<li>用 <strong>LangGraph Supervisor</strong> 模式（可控、可追踪）</li>
+<li>信息通过 <strong>共享 State</strong> 传递（而非消息传递）</li>
+<li>Reviewer 使用 <strong>Reflexion</strong> 模式（不满意→Writer 修改→再审→最多 3 轮）</li>
+<li>每步都记录到 <strong>LangSmith</strong>，便于调试和审计</li>
+</ul>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q185-Q190：更多系统设计题</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q185</strong>：设计一个 AI 代码审查系统
+→ 架构：Git Webhook → 获取 diff → 分块（每个文件独立）→ LLM 逐文件审查 → 合并评论 → 发 PR Comment。关键：控制 diff 长度（超过 500 行分批）、设置审查维度（安全/性能/规范）。</p>
+
+
+<p><strong>Q186</strong>：设计一个多模态 RAG 系统（支持图片+文档混合检索）
+→ 文本走 BGE Embedding，图片走 CLIP Embedding，两路 Embedding 对齐到同一向量空间。检索时用户查询同时在两个索引中检索，RRF 融合。LLM 用多模态模型（GPT-4o）处理图片+文本上下文。</p>
+
+
+<p><strong>Q187</strong>：设计一个 AI 翻译平台（支持 50+ 语言）
+→ 架构：语言检测 → 路由到对应语言对的最佳模型 → 翻译 → 术语表一致性检查 → 质量评估 → 缓存。关键：维护一个领域术语表（技术文档的&quot;API&quot;不应翻译为&quot;应用程序接口&quot;）。</p>
+
+
+<p><strong>Q188</strong>：设计一个 AI 面试官系统
+→ 架构：简历解析 → 生成面试问题（基于岗位 JD + 简历） → 多轮追问 → 评分 → 生成面试报告。关键：追问逻辑（根据候选人回答的深度决定是否深挖）、评分一致性（用详细的评分维度和锚定标准）。</p>
+
+
+<p><strong>Q189</strong>：设计一个 AI 内容审核系统（日处理 1000 万条）
+→ 三级审核：① 规则引擎（关键词/正则，处理 70%）② 小模型分类（BERT，处理 25%）③ LLM 精审（处理 5%）。成本控制：只有规则和小模型过不了的才上 LLM。</p>
+
+
+<p><strong>Q190</strong>：设计一个支持&quot;时间旅行&quot;的 Agent 调试平台
+→ 基于 LangGraph Checkpointer。每步执行后保存完整 State 快照。提供 Web UI 让开发者：① 查看完整执行链路 ② 点击任意节点查看当时的 State ③ 从任意 checkpoint 分叉重新执行。</p>
+
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q191-Q195：架构权衡</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q191</strong>：微服务 vs 单体——大模型应用怎么选？
+→ 初期用<strong>单体</strong>（一个 FastAPI 服务包含所有逻辑）。当团队 &gt; 5 人、QPS &gt; 100 时，拆为微服务：API Gateway + RAG Service + Agent Service + Embedding Service + Reranker Service。不要过早微服务化。</p>
+
+
+<p><strong>Q192</strong>：同步 vs 异步——长任务怎么处理？
+→ 对话型（用户等回复）→ 同步 SSE 流式输出。报告型（生成 5 分钟）→ 异步任务队列（Celery/RQ），前端轮询或 WebSocket 通知完成。</p>
+
+
+<p><strong>Q193</strong>：缓存策略怎么设计？
+→ 三层缓存：① 精确缓存（相同问题直接返回，TTL 1 小时）② 语义缓存（相似问题用 Embedding 匹配，相似度 &gt; 0.95 返回缓存）③ Prompt 前缀缓存（OpenAI/DeepSeek 的 Prompt Caching）。</p>
+
+
+<p><strong>Q194</strong>：如何做数据隔离（多租户）？
+→ 向量数据库按 Collection 隔离（每个租户一个 Collection）；关系数据库按 tenant_id 字段隔离；API Key 按租户独立管理。在查询时强制加 tenant_id 过滤条件。</p>
+
+
+<p><strong>Q195</strong>：大模型应用的灰度发布架构？
+→ API Gateway 按用户 ID hash 分流。5% → 新版本，95% → 旧版本。监控新版本的质量指标（Faithfulness/Latency/Error Rate）48 小时无异常后放量。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q196-Q200：终极大题</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q196</strong>：如果你是 CTO，如何从 0 到 1 搭建公司的 AI 能力中台？
+→ 分三步：① Phase 1（1-2 月）：选定基础设施（LangChain + LangGraph + Milvus + LangSmith），搭建 RAG 知识库验证价值。② Phase 2（3-6 月）：开发通用 Agent 框架，支持业务团队快速接入。③ Phase 3（6-12 月）：微调专有模型，构建评估飞轮，建立 LLMOps 体系。</p>
+
+
+<p><strong>Q197</strong>：如何评估一个大模型应用项目是否值得做？
+→ 四维评估：① 技术可行性（现有模型能力是否足够）② 数据可得性（有没有足够的领域数据）③ 商业价值（ROI 是否正）④ 风险可控性（幻觉/安全/合规风险是否可接受）。</p>
+
+
+<p><strong>Q198</strong>：大模型应用最常见的失败原因是什么？
+→ ① 幻觉率太高用户不信任（没做 RAG 或 RAG 做得差）② 成本失控（没有 Token 预算管控）③ 响应太慢（没有流式输出/缓存/模型选型不当）④ 安全出事故（Prompt Injection/数据泄露）。</p>
+
+
+<p><strong>Q199</strong>：未来 3 年大模型应用开发岗位的核心技能栈？
+→ ① Agent 编排（LangGraph/CrewAI）② RAG 全链路优化 ③ Prompt Engineering + 评估 ④ LLMOps（监控/灰度/成本）⑤ 微调与本地部署 ⑥ 多模态应用。</p>
+
+
+<p><strong>Q200</strong>：面试中画系统架构图的注意事项？
+→ ① 从用户入口画起（不要上来就画数据库）② 标注每个模块的技术选型（不要只写抽象名字）③ 标注数据流方向（箭头+数据类型）④ 标注关键的性能指标（QPS/延迟/容量）⑤ 主动提安全和容灾方案（面试加分）。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">本章小结</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>系统设计类型</th><th>核心考点</th></tr></thead><tbody><tr><td>智能客服</td><td>意图路由、FAQ 缓存、容量规划、成本计算</td></tr><tr><td>Text2SQL</td><td>SQL 安全（只读+白名单+LIMIT）、Schema 裁剪</td></tr><tr><td>知识库</td><td>完整 RAG Pipeline、Parent-Child、Hybrid+Reranker</td></tr><tr><td>研报生成</td><td>Multi-Agent Supervisor、Reflexion 迭代</td></tr><tr><td>代码审查</td><td>diff 分块、审查维度、PR 集成</td></tr><tr><td>架构决策</td><td>单体 vs 微服务、同步 vs 异步、缓存层级</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">延伸：系统设计面试的通用答题模板</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <h3 class="section-h3">五步答题法</h3>
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">Step 1: 需求澄清（2 分钟）
+  &quot;这个系统的 DAU 是多少？需要支持几种语言？
+   是否有实时性要求？对准确率的容忍度是多少？&quot;
+
+Step 2: 高层架构（3 分钟）
+  画出核心模块和数据流：
+  [用户] → [API Gateway] → [业务逻辑] → [LLM/RAG] → [返回]
+
+Step 3: 核心模块深入（5 分钟）
+  展开最核心的模块（通常是 RAG 或 Agent 部分）：
+  详细讲解每个子模块的技术选型和设计决策
+
+Step 4: 非功能需求（3 分钟）
+  - 性能：延迟目标、缓存策略
+  - 可用性：灾备、降级
+  - 安全：鉴权、脱敏、防注入
+  - 成本：Token 预算、模型选型
+
+Step 5: 总结与权衡（2 分钟）
+  &quot;总结一下，这个系统的核心挑战是XXX，
+   我选择了YYY方案因为ZZZ，
+   如果未来需求变化，可以考虑AAA替代方案&quot;</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <h3 class="section-h3">面试加分动作</h3>
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>动作</th><th>效果</th></tr></thead><tbody><tr><td>主动提 Trade-off</td><td>展示工程成熟度</td></tr><tr><td>给出真实数据（QPS/延迟/成本）</td><td>展示实战经验</td></tr><tr><td>提到安全和合规</td><td>展示全局视野</td></tr><tr><td>提到监控和可观测性</td><td>展示运维意识</td></tr><tr><td>提到灰度发布和回滚</td><td>展示上线经验</td></tr><tr><td>画架构图</td><td>比纯口述清晰 10 倍</td></tr></tbody></table></div>
+                </div>
+            </section>
+</section>
+
+        <section class="title-slide">
+            <h1 class="main-title" style="color: #2563eb">THANKS</h1>
+            <div class="main-subtitle">第八章：企业真实落地系统设计大题精解（Q181-Q200） · 完</div>
+        </section>
+    
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/zoom/zoom.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, center: false, controls: true, progress: true,
+            transition: 'slide', backgroundTransition: 'fade', slideNumber: 'c/t',
+            width: 1280, height: 720, margin: 0.08,
+            plugins: [ RevealHighlight, RevealZoom ]
+        });
+        
+    </script>
+</body>
+</html>

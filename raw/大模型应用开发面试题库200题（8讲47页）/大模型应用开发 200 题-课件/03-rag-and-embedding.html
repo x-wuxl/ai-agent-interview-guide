@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>第三章：RAG 检索增强、Chunk 策略与重排篇（Q51-Q75）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" id="theme">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1e293b;
+            --accent-color: #2563eb;
+            --accent-2: #7c3aed;
+            --accent-3: #059669;
+            --border-color: #e2e8f0;
+            --card-bg: rgba(241, 245, 249, 0.7);
+        }
+        body { background: radial-gradient(circle at 30% 20%, #ffffff 0%, #f8fafc 60%, #f1f5f9 100%); }
+        .reveal { font-family: 'Noto Sans SC', sans-serif; color: var(--text-color); }
+
+        /* Typography */
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Noto Sans SC', sans-serif;
+            text-transform: none; letter-spacing: normal; word-break: break-word;
+        }
+        .reveal h1.main-title { font-weight: 900; color: #0f172a; font-size: 2.8em; text-shadow: 0 4px 24px rgba(37,99,235,0.18); margin-bottom: 0.3em; }
+        .reveal .main-subtitle { font-weight: 300; color: #64748b; font-size: 1.1em; line-height: 1.6; max-width: 800px; margin: 0 auto; }
+
+        .reveal h2.section-h2 {
+            color: transparent; background: linear-gradient(90deg, var(--accent-color), var(--accent-2));
+            -webkit-background-clip: text; background-clip: text;
+            font-weight: 800; font-size: 2.2em; border-bottom: 2px solid var(--border-color); padding-bottom: 0.3em; display: inline-block;
+        }
+        .reveal h3.section-h3 { color: #0f172a; font-weight: 700; font-size: 1.5em; text-align: left; border-left: 4px solid var(--accent-color); padding-left: 0.6em; margin-bottom: 1em; }
+
+        .reveal p, .reveal li { font-size: 0.95em; line-height: 1.7; text-align: left; margin-bottom: 0.8em; word-break: break-word; }
+        .reveal strong { color: #1d4ed8; font-weight: 700; }
+        .reveal em { color: #475569; }
+
+        /* Layouts */
+        .title-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: center; }
+        .content-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: flex-start; padding: 2% 5% !important; }
+        .slide-content-wrapper { width: 100%; max-height: 86vh; overflow-y: auto; padding-right: 15px; }
+        .content-slide.present .slide-content-wrapper > * { animation: fadeUp 0.5s ease both; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px);} to { opacity: 1; transform: none;} }
+
+        /* Scrollbar */
+        .slide-content-wrapper::-webkit-scrollbar { width: 6px; }
+        .slide-content-wrapper::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+        /* Badges & Hints */
+        .label-badge, .chapter-badge {
+            background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); color: var(--accent-color);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.6em; font-weight: 700; margin-bottom: 2em; letter-spacing: 2px;
+        }
+        .scroll-hint { margin-top: 4em; font-size: 0.6em; color: #94a3b8; opacity: 0.9; }
+
+        /* Blockquotes */
+        .reveal blockquote {
+            width: 100%; text-align: left; margin: 1em 0; padding: 1em 1.5em;
+            background: var(--card-bg); border-left: 4px solid var(--accent-color);
+            border-radius: 0 8px 8px 0; font-style: normal; font-size: 0.9em; box-shadow: none;
+        }
+
+        /* Inline Code */
+        .reveal code { font-family: 'Fira Code', monospace; background: #f1f5f9; color: #db2777; padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.85em; }
+
+        /* Mac Window Code Blocks */
+        .mac-window {
+            background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;
+            margin: 1em 0; width: 100%; box-shadow: 0 8px 24px rgba(15,23,42,0.10); overflow: hidden; text-align: left;
+        }
+        .mac-header { background: #eef2f7; padding: 8px 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e2e8f0; }
+        .mac-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .mac-lang { margin-left: auto; color: #94a3b8; font-size: 0.6em; font-family: 'Fira Code', monospace; text-transform: uppercase; }
+        .reveal pre { margin: 0; width: 100%; box-shadow: none; display: block; }
+        .reveal pre code {
+            padding: 1.2em; font-size: 0.75em; line-height: 1.5; font-family: 'Fira Code', monospace;
+            background: transparent; color: inherit; max-height: 55vh; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+        }
+
+        /* Tables + Bars */
+        .table-wrapper { width: 100%; overflow-x: auto; margin: 1em 0; }
+        .reveal table.data-table { width: 100%; margin: 0; font-size: 0.8em; border-collapse: collapse; }
+        .reveal table.data-table th { background: rgba(37,99,235,0.08); color: #1e293b; font-weight: 700; padding: 10px 14px; border-bottom: 2px solid var(--accent-color); text-align: left; }
+        .reveal table.data-table td { padding: 9px 14px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        .reveal table.data-table tr:nth-child(even) { background: rgba(15,23,42,0.02); }
+        .reveal table.data-table tr:hover { background: rgba(37,99,235,0.06); }
+        .bar-cell { min-width: 160px; }
+        .bar-val { font-weight: 600; color: #1d4ed8; margin-bottom: 4px; }
+        .bar-track { height: 7px; background: rgba(15,23,42,0.08); border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-color), var(--accent-2)); box-shadow: 0 0 6px rgba(37,99,235,0.35); }
+
+        /* KPI Cards */
+        .kpi-grid { display: flex; flex-wrap: wrap; gap: 16px; width: 100%; margin: 0.8em 0; }
+        .kpi-card {
+            flex: 1 1 160px; min-width: 150px; padding: 18px 20px; border-radius: 14px;
+            background: linear-gradient(145deg, rgba(37,99,235,0.07), rgba(124,58,237,0.05));
+            border: 1px solid rgba(37,99,235,0.18); box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+        }
+        .kpi-value { font-size: 2.1em; font-weight: 900; line-height: 1; color: #0f172a; background: linear-gradient(90deg,#2563eb,#7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .kpi-unit { font-size: 0.45em; font-weight: 700; margin-left: 4px; -webkit-text-fill-color: #64748b; }
+        .kpi-label { margin-top: 8px; font-size: 0.8em; font-weight: 700; color: #1e293b; }
+        .kpi-desc { margin-top: 4px; font-size: 0.7em; color: #64748b; line-height: 1.4; }
+
+        /* Callouts */
+        .callout { display: flex; gap: 14px; width: 100%; margin: 1em 0; padding: 14px 18px; border-radius: 12px; text-align: left; background: var(--card-bg); border: 1px solid var(--border-color); }
+        .callout-icon { font-size: 1.4em; line-height: 1.4; }
+        .callout-body { flex: 1; font-size: 0.85em; }
+        .callout-body :first-child { margin-top: 0; } .callout-body :last-child { margin-bottom: 0; }
+        .callout-tip { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+        .callout-note { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-info { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-warning { border-left: 4px solid #fbbf24; background: rgba(251,191,36,0.08); }
+        .callout-danger { border-left: 4px solid #f87171; background: rgba(248,113,113,0.08); }
+        .callout-success { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+
+        /* Mermaid */
+        .mermaid-wrap { width: 100%; display: flex; justify-content: center; margin: 0.5em 0; }
+        .reveal .mermaid { background: transparent; font-size: 0.9em; max-height: 70vh; }
+        .reveal .mermaid svg { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+            
+        <section class="title-slide">
+            <div class="label-badge">大模型应用开发 200 题 · 章节 03</div>
+            <h1 class="main-title">第三章：RAG 检索增强、Chunk 策略与重排篇（Q51-Q75）</h1>
+            <div class="main-subtitle">RAG 是大模型应用的第一核心能力。面试官会从文档解析问到向量检索再到 Reranker</div>
+            <div class="scroll-hint">
+                <p>按 <strong>Space</strong> 键查看全景鸟瞰视图</p>
+                <p>按 <strong>↓</strong> 或 <strong>→</strong> 键开始阅读</p>
+            </div>
+        </section>
+    <section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q51：RAG 系统的完整 Pipeline 有哪些环节？每个环节的关键指标是什么？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>七阶段 Pipeline 与指标</strong>：</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>阶段</th><th>关键动作</th><th>核心指标</th><th>目标值</th></tr></thead><tbody><tr><td>1. 文档解析</td><td>PDF/Word → Markdown</td><td>文本还原准确率</td><td class="bar-cell">
+                    <div class="bar-val">&gt; 95%</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:95%"></div></div>
+                </td></tr><tr><td>2. 分片</td><td>语义切片 + Parent-Child</td><td>Chunk 语义完整性</td><td>无截断段落</td></tr><tr><td>3. 向量化</td><td>BGE/Jina Embedding</td><td>向量质量（MTEB）</td><td class="bar-cell">
+                    <div class="bar-val">Top 5 模型</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:5%"></div></div>
+                </td></tr><tr><td>4. 索引存储</td><td>Milvus/PGVector + HNSW</td><td>QPS + 召回率</td><td class="bar-cell">
+                    <div class="bar-val">&gt; 100 QPS</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td></tr><tr><td>5. 检索</td><td>Hybrid（向量+BM25）</td><td>Recall@20</td><td class="bar-cell">
+                    <div class="bar-val">&gt; 85%</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:85%"></div></div>
+                </td></tr><tr><td>6. 重排</td><td>BGE-Reranker</td><td>Precision@5</td><td class="bar-cell">
+                    <div class="bar-val">&gt; 85%</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:85%"></div></div>
+                </td></tr><tr><td>7. 生成</td><td>LLM + Prompt 约束</td><td>Faithfulness</td><td class="bar-cell">
+                    <div class="bar-val">&gt; 0.85</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+                </td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q52：Naive RAG vs Advanced RAG vs Modular RAG 有什么区别？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>代</th><th>特点</th><th>典型问题</th><th>准确率</th></tr></thead><tbody><tr><td>Naive RAG</td><td>简单嵌入+向量检索+LLM生成</td><td>召回差、噪声多、幻觉重</td><td class="bar-cell">
+                    <div class="bar-val">45-55%</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:53%"></div></div>
+                </td></tr><tr><td>Advanced RAG</td><td>加入 Reranker、Hybrid 检索、查询改写</td><td>大幅改善但仍有边界</td><td class="bar-cell">
+                    <div class="bar-val">75-85%</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:88%"></div></div>
+                </td></tr><tr><td><strong>Modular RAG</strong></td><td>可插拔模块、路由分发、自适应检索</td><td>最灵活但最复杂</td><td class="bar-cell">
+                    <div class="bar-val"><strong>85-92%</strong></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q53：什么是语义切片（Semantic Chunking）？比固定大小切割好在哪？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>核心区别</strong>：固定切割按字符数暴力切，一句话可能被切成两半；语义切片按&quot;语义边界&quot;（句号、段落、标题）切，保证每个 Chunk 都是语义完整的。</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>方法</th><th>切割依据</th><th>优点</th><th>缺点</th></tr></thead><tbody><tr><td>固定大小</td><td>每 500 字切一刀</td><td>简单</td><td>截断句子</td></tr><tr><td>按段落</td><td>空行/换行分割</td><td>保留段落</td><td>段落大小不一</td></tr><tr><td><strong>递归切割</strong></td><td>多级分隔符逐层切</td><td><strong>平衡性好</strong></td><td>需要调参</td></tr><tr><td>语义切割</td><td>Embedding 相似度变化点</td><td>最精确</td><td>计算量大</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>推荐</strong>：生产环境用<strong>递归切割</strong>（<code>RecursiveCharacterTextSplitter</code>），分隔符优先级：<code>\n\n</code> &gt; <code>\n</code> &gt; <code>。</code> &gt; <code>，</code>。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q54：什么是 Parent-Child Chunking？为什么说它是&quot;RAG 准确率的秘密武器&quot;？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>原理</strong>：用小 Chunk（200 字）做检索匹配（精准），但返回给 LLM 的是小 Chunk 所属的大 Chunk（1000 字，Parent）——精准检索 + 完整上下文两全其美。</p>
+
+
+<p><strong>效果</strong>：Faithfulness 提升 <strong>23%</strong>，因为 LLM 始终看到完整的段落上下文，不会因为 Chunk 被截断而&quot;脑补&quot;缺失信息。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q55：Overlap（重叠）设多少合适？为什么需要重叠？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>原因</strong>：没有 Overlap 时，关键信息如果恰好在切割点两侧，两个 Chunk 都只有半句话，检索时可能命中了但信息不完整。</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>文档类型</th><th>Chunk Size</th><th>推荐 Overlap</th><th>理由</th></tr></thead><tbody><tr><td>技术文档</td><td class="bar-cell">
+                    <div class="bar-val">500 字</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:83%"></div></div>
+                </td><td>50-80 字</td><td>代码跨行情况多</td></tr><tr><td>法律合同</td><td class="bar-cell">
+                    <div class="bar-val">300 字</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:50%"></div></div>
+                </td><td>30-50 字</td><td>条款需要精确</td></tr><tr><td>产品手册</td><td class="bar-cell">
+                    <div class="bar-val">600 字</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td><td>60-100 字</td><td>段落较长</td></tr><tr><td>对话记录</td><td class="bar-cell">
+                    <div class="bar-val">200 字</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:33%"></div></div>
+                </td><td>20-30 字</td><td>单轮对话较短</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q56-Q60：向量检索深度</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q56</strong>：HNSW 索引的 M 参数和 efConstruction 参数各有什么影响？怎么调？
+→ M 影响每个节点的邻居数（越大越准但内存越多），推荐 16-32。efConstruction 影响构建质量（越大构建越慢但索引质量越高），推荐 128-256。查询时的 ef 参数影响搜索精度 vs 速度，推荐 64-128。</p>
+
+
+<p><strong>Q57</strong>：余弦相似度 vs 欧氏距离 vs 内积，RAG 场景用哪个？
+→ <strong>余弦相似度</strong>。原因：Embedding 向量经过归一化后，余弦相似度等价于内积，且不受向量模长影响。</p>
+
+
+<p><strong>Q58</strong>：什么是&quot;向量坍缩&quot;问题？怎么检测和解决？
+→ 大量向量聚集在高维空间的小区域，相似度全在 0.85-0.95 之间无法区分。检测：计算所有向量对的平均余弦相似度，如果 &gt; 0.8 就有坍缩风险。解决：换更好的 Embedding 模型、增加维度、使用 normalize。</p>
+
+
+<p><strong>Q59</strong>：为什么纯向量检索不够？什么时候必须加 BM25？
+→ 向量检索擅长语义匹配但对精确关键词（编号、人名、代号）弱。当查询包含&quot;ISO 27001 条款 6.1.2&quot;等精确词时，BM25 的精确匹配能力远超向量。<strong>Hybrid = 向量 + BM25 + RRF 融合是生产标配</strong>。</p>
+
+
+<p><strong>Q60</strong>：RRF（Reciprocal Rank Fusion）的公式是什么？为什么 k=60 是最佳值？
+→ <code>RRF_score(d) = Σ 1/(k + rank_i)</code>。k=60 是原论文推荐的，在大量实验中表现最优——既不过度偏向排名靠前的结果（k 太小），也不过度&quot;拉平&quot;排名差异（k 太大）。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q61-Q65：Reranker 与精排</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q61</strong>：Reranker 和 Retriever 的分工是什么？为什么不直接用 Reranker 做检索？
+→ Retriever 用<strong>双编码器</strong>（Bi-Encoder），独立编码 Query 和 Document，速度极快（毫秒级），但精度有限。Reranker 用<strong>交叉编码器</strong>（Cross-Encoder），同时编码 Query+Document 对，精度极高但速度慢（百毫秒/对）。直接用 Reranker 检索 100 万文档需要百万次 Cross-Encoder 推理，完全不现实。所以分两阶段：先用快的 Retriever 筛到 Top-20，再用准的 Reranker 精排到 Top-5。</p>
+
+
+<p><strong>Q62</strong>：BGE-Reranker 的阈值怎么调？
+→ 在验证集上画 Precision-Recall 曲线，选 F1 最高点对应的阈值。通用场景推荐 0.3-0.4。严格场景（法规合同）可调到 0.5-0.6。</p>
+
+
+<p><strong>Q63</strong>：Reranker 对 RAG 整体准确率提升有多大？
+→ 实测数据：加入 Reranker 后，Top-5 Precision 从 48% 提升到 <strong>89%</strong>（+85%），LLM 幻觉率从 35% 降到 <strong>5%</strong>（-86%），同时 Token 消耗降低 50%（因为噪声被过滤了）。</p>
+
+
+<p><strong>Q64</strong>：ColBERT 和传统 Cross-Encoder Reranker 有什么区别？
+→ ColBERT 是&quot;延迟交互&quot;模型——在索引时预计算 Document Token 的向量，查询时只需要计算 Query Token 与 Document Token 的最大相似度。速度比 Cross-Encoder 快 100 倍，精度接近。适合需要大规模重排的场景。</p>
+
+
+<p><strong>Q65</strong>：如何对 Reranker 做高并发部署？
+→ FastAPI + GPU 服务化 + 批处理。关键优化：将多个查询的 <code>(query, document)</code> 对组成 batch 一次性推理，利用 GPU 并行计算。单张 RTX 3090 可支撑 50-100 QPS 的 Reranker 请求。</p>
+
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q66-Q70：RAG 高级策略</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q66</strong>：什么是 Query Rewriting（查询改写）？为什么有效？
+→ 用户的原始查询往往不够精确或太口语化。让 LLM 先改写查询（如：将&quot;公司怎么退货&quot;改写为&quot;退货政策 退款流程 退货条件&quot;），再用改写后的查询去检索。可提升召回率 15-20%。</p>
+
+
+<p><strong>Q67</strong>：什么是 HyDE（Hypothetical Document Embeddings）？
+→ 先让 LLM 生成一个&quot;假设性的理想答案&quot;，然后用这个假设答案的 Embedding 去检索。因为假设答案和真实文档在语义空间中更接近。适合抽象/开放性查询。</p>
+
+
+<p><strong>Q68</strong>：Multi-Query Retrieval 是什么？
+→ 将用户的一个问题用 LLM 改写为 3-5 个不同角度的查询，分别检索后合并去重。覆盖面比单次查询大幅提升。</p>
+
+
+<p><strong>Q69</strong>：RAG 中如何处理表格数据？
+→ 三种方案：① 将表格转为自然语言描述（简单但信息丢失）② 保留 Markdown 表格格式切片（推荐）③ 表格类查询路由到 Text2SQL。</p>
+
+
+<p><strong>Q70</strong>：如何评估 RAG 系统的质量？用什么框架？
+→ <strong>Ragas</strong> 框架，四大核心指标：Faithfulness（忠实度）、Answer Relevance（答案相关性）、Context Precision（上下文精确度）、Context Recall（上下文召回率）。生产目标：F &gt; 0.85, AR &gt; 0.80。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q71-Q75 快速过</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q71</strong>：什么是 Agentic RAG？
+→ Agent 自主决定是否需要检索、检索什么、检索几次。比固定 Pipeline 更灵活——简单问题直接回答，复杂问题多轮检索。</p>
+
+
+<p><strong>Q72</strong>：RAG vs Fine-tuning，什么时候用哪个？
+→ RAG 用于<strong>知识注入</strong>（让模型知道它训练时没见过的信息）；Fine-tuning 用于<strong>行为调整</strong>（改变模型的风格、格式、推理方式）。大多数场景 RAG 优先，Fine-tuning 是补充。</p>
+
+
+<p><strong>Q73</strong>：GraphRAG 是什么？比普通 RAG 好在哪？
+→ 用知识图谱（实体+关系）增强检索。当查询涉及实体间关系（如&quot;张三的上级是谁&quot;）时，普通向量检索找不到答案，但图查询可以直接遍历关系。</p>
+
+
+<p><strong>Q74</strong>：如何处理 RAG 中的&quot;信息冲突&quot;？
+→ 当多个检索到的文档包含矛盾信息时：① 在 Prompt 中要求模型&quot;如果信息冲突，以最新的为准&quot; ② 在元数据中标注文档时间，优先取最新 ③ 对冲突部分明确告诉用户&quot;不同来源有不同说法&quot;。</p>
+
+
+<p><strong>Q75</strong>：RAPTOR 是什么？
+→ 递归抽象处理的树状检索增强生成。将文档自底向上聚类、摘要，形成树状结构。查询时从树的不同层级检索，既能找到细节（叶子节点），也能找到总结（根节点）。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">本章小结</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>核心考点</th><th>高频关键词</th></tr></thead><tbody><tr><td>分片策略</td><td>语义切片、Parent-Child、Overlap、递归切割</td></tr><tr><td>向量检索</td><td>HNSW 调优、余弦相似度、Hybrid、RRF</td></tr><tr><td>重排序</td><td>BGE-Reranker、Cross-Encoder、ColBERT、阈值</td></tr><tr><td>高级 RAG</td><td>Query Rewriting、HyDE、Multi-Query、Agentic RAG</td></tr><tr><td>评估</td><td>Ragas、Faithfulness、Context Recall</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">延伸：RAG 面试高频追问</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <h3 class="section-h3">面试官最爱的追问链</h3>
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">问题 1：&quot;介绍一下你们的 RAG 架构&quot;
+  → 标准答案：七阶段 Pipeline（解析→分片→向量化→检索→重排→生成→评估）
+
+追问 2：&quot;你们的 Chunk 策略是怎么设计的？&quot;
+  → 回答要点：递归切割 + Parent-Child + Overlap
+
+追问 3：&quot;为什么用 Parent-Child 而不是固定大小？&quot;
+  → 回答要点：小 Chunk 精准检索 + 大 Chunk 完整上下文 → Faithfulness +23%
+
+追问 4：&quot;Reranker 的阈值怎么确定的？&quot;
+  → 回答要点：在验证集上画 P-R 曲线 → F1 最高点 → 通常 0.35 左右
+
+追问 5：&quot;怎么评估 RAG 质量？&quot;
+  → 回答要点：Ragas 四指标（Faithfulness/Relevance/Precision/Recall）
+
+追问 6：&quot;如果 RAG 召回率很低怎么办？&quot;
+  → 回答要点：Query Rewriting + HyDE + Multi-Query + 检查 Embedding 质量</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <h3 class="section-h3">RAG 系统设计面试评分标准</h3>
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>维度</th><th>满分标准</th><th>扣分项</th></tr></thead><tbody><tr><td>架构完整性</td><td>提到全部 7 个阶段</td><td class="bar-cell">
+                    <div class="bar-val">漏掉 Reranker 扣 5 分</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td></tr><tr><td>技术深度</td><td>能解释 HNSW/RRF/Cross-Encoder 原理</td><td class="bar-cell">
+                    <div class="bar-val">只说&quot;用向量搜索&quot;扣 3 分</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:60%"></div></div>
+                </td></tr><tr><td>工程经验</td><td>提到实际部署的坑（如中文 Tokenizer）</td><td class="bar-cell">
+                    <div class="bar-val">只谈理论扣 3 分</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:60%"></div></div>
+                </td></tr><tr><td>评估意识</td><td>提到 Ragas 或类似框架</td><td class="bar-cell">
+                    <div class="bar-val">不提评估扣 5 分</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td></tr><tr><td>安全意识</td><td>提到 PII 脱敏和 Faithful 约束</td><td class="bar-cell">
+                    <div class="bar-val">不提安全扣 3 分</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:60%"></div></div>
+                </td></tr></tbody></table></div>
+                </div>
+            </section>
+</section>
+
+        <section class="title-slide">
+            <h1 class="main-title" style="color: #2563eb">THANKS</h1>
+            <div class="main-subtitle">第三章：RAG 检索增强、Chunk 策略与重排篇（Q51-Q75） · 完</div>
+        </section>
+    
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/zoom/zoom.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, center: false, controls: true, progress: true,
+            transition: 'slide', backgroundTransition: 'fade', slideNumber: 'c/t',
+            width: 1280, height: 720, margin: 0.08,
+            plugins: [ RevealHighlight, RevealZoom ]
+        });
+        
+    </script>
+</body>
+</html>

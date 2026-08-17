@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型应用开发面试题库 200 题 · 课程主页</title>
+<style>
+  :root { --c: #0ea5e9; --c-soft: rgba(14,165,233,0.1); --c-line: rgba(14,165,233,0.22); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+         background:#f7f8fb; color:#1f2937; line-height:1.6; }
+  /* 顶部课程横幅 */
+  .hero { background:linear-gradient(120deg, var(--c) 0%, rgba(14,165,233,0.78) 100%);
+          color:#fff; padding:56px 24px 64px; position:relative; overflow:hidden; }
+  .hero::after { content:""; position:absolute; right:-80px; top:-80px; width:320px; height:320px;
+          background:rgba(255,255,255,.12); border-radius:50%; }
+  .hero-inner { max-width:1080px; margin:0 auto; position:relative; z-index:1; }
+  .crumb { font-size:13px; opacity:.85; margin-bottom:18px; }
+  .crumb a { color:#fff; text-decoration:none; opacity:.9; }
+  .crumb a:hover { text-decoration:underline; }
+  .hero h1 { font-size:36px; font-weight:800; margin-bottom:10px; }
+  .hero .lead { font-size:17px; opacity:.92; max-width:680px; }
+  .hero-stats { display:flex; gap:28px; margin-top:26px; }
+  .stat b { font-size:26px; font-weight:800; display:block; }
+  .stat span { font-size:13px; opacity:.85; }
+  /* 课程列表 */
+  .wrap { max-width:1080px; margin:-32px auto 60px; padding:0 24px; position:relative; z-index:2; }
+  .section-title { font-size:20px; font-weight:700; margin:8px 0 20px; color:#111827;
+          display:flex; align-items:center; gap:10px; }
+  .section-title::before { content:""; width:5px; height:20px; background:var(--c); border-radius:3px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:20px; }
+  .course-card { display:flex; flex-direction:column; background:#fff; border-radius:16px;
+          border:1px solid #eceef2; padding:22px 22px 18px; text-decoration:none; color:inherit;
+          box-shadow:0 1px 3px rgba(16,24,40,.04); transition:transform .18s, box-shadow .18s, border-color .18s; }
+  .course-card:hover { transform:translateY(-5px); box-shadow:0 16px 36px rgba(16,24,40,.12); border-color:var(--c-line); }
+  .card-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .lesson-no { font-size:12px; font-weight:700; color:var(--c); background:var(--c-soft);
+          padding:4px 12px; border-radius:20px; letter-spacing:.5px; }
+  .play-icon { width:30px; height:30px; border-radius:50%; background:var(--c-soft); color:var(--c);
+          display:flex; align-items:center; justify-content:center; font-size:11px; transition:.18s; }
+  .course-card:hover .play-icon { background:var(--c); color:#fff; }
+  .lesson-title { font-size:18px; font-weight:700; color:#111827; margin-bottom:8px; line-height:1.4; }
+  .lesson-desc { font-size:13.5px; color:#6b7280; margin-bottom:14px; }
+  .lesson-points { list-style:none; margin-bottom:16px; flex:1; }
+  .lesson-points li { font-size:13px; color:#4b5563; padding:4px 0 4px 18px; position:relative; }
+  .lesson-points li::before { content:""; position:absolute; left:2px; top:11px; width:6px; height:6px;
+          background:var(--c); border-radius:50%; opacity:.6; }
+  .card-foot { margin-top:auto; padding-top:8px; border-top:1px dashed #eef0f4; }
+  .start-btn { font-size:13.5px; font-weight:700; color:var(--c); }
+  .start-btn::after { content:" →"; transition:.18s; }
+  .course-card:hover .start-btn::after { content:"  →"; }
+  .footer { text-align:center; color:#9ca3af; font-size:12px; padding:24px; }
+  @media(max-width:600px){ .hero h1{font-size:27px} .hero-stats{gap:18px} }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="crumb"><a href="../mindmaps-index.html">全部课程</a> &nbsp;/&nbsp; 大模型应用开发面试题库 200 题</div>
+      <h1>大模型应用开发面试题库 200 题</h1>
+      <div class="lead">200 道真实企业面试题及顶级架构解析</div>
+      <div class="hero-stats">
+        <div class="stat"><b>9</b><span>章节课时</span></div>
+        <div class="stat"><b>系统化</b><span>由浅入深</span></div>
+        <div class="stat"><b>可实战</b><span>含代码案例</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="section-title">课程目录</div>
+    <div class="grid">
+
+      <a class="course-card" href="%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93%20200%20%E9%A2%98-%E8%AF%BE%E4%BB%B6/00-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93200%E9%A2%98.html">
+        <div class="card-top">
+          <span class="lesson-no">第 01 讲</span>
+          <span class="play-icon">▶</span>
+        </div>
+        <h3 class="lesson-title">大模型应用开发面试题库 200 题</h3>
+        <p class="lesson-desc">拒绝纯理论八股，针对应用开发、工程实现、高并发、高可用和真实架构考题。带你逐一攻克 200 道重磅核心大题，直接拿去刷面…</p>
+        <ul class="lesson-points"><li>课程定位</li><li>章节大纲</li></ul>
+        <div class="card-foot"><span class="start-btn">开始学习</span></div>
+      </a>
+
+      <a class="course-card" href="%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93%20200%20%E9%A2%98-%E8%AF%BE%E4%BB%B6/01-API%E5%90%9E%E5%90%90%E3%80%81%E5%B9%B6%E5%8F%91%E4%B8%8EToken%E4%BC%98%E5%8C%96%E7%AF%87%EF%BC%88Q1-Q25%EF%BC%89.html">
+        <div class="card-top">
+          <span class="lesson-no">第 02 讲</span>
+          <span class="play-icon">▶</span>
+        </div>
+        <h3 class="lesson-title">API 吞吐、并发与 Token 优化篇（Q1-Q25）</h3>
+        <p class="lesson-desc">考点：API 限流机制 + 生产级容错</p>
+        <ul class="lesson-points"><li>Q4：如何实现多模型负载均衡和灾备切换？</li><li>Q6-Q10：并发与批处理</li><li>Q16-Q20：性能优化</li><li>Q21-Q25：成本工程</li></ul>
+        <div class="card-foot"><span class="start-btn">开始学习</span></div>
+      </a>
+
+      <a class="course-card" href="%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93%20200%20%E9%A2%98-%E8%AF%BE%E4%BB%B6/02-%E6%8F%90%E7%A4%BA%E8%AF%8D%E5%B7%A5%E7%A8%8B%E3%80%81%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA%E4%B8%8EDSPy%E7%AF%87%EF%BC%88Q26-Q50%EF%BC%89.html">
+        <div class="card-top">
+          <span class="lesson-no">第 03 讲</span>
+          <span class="play-icon">▶</span>
+        </div>
+        <h3 class="lesson-title">提示词工程、结构化输出与 DSPy 篇（Q26-Q50）</h3>
+        <p class="lesson-desc">考点：Prompting 技术选型</p>
+        <ul class="lesson-points"><li>Q36-Q40：输出控制</li><li>Q41-Q50 快速过</li></ul>
+        <div class="card-foot"><span class="start-btn">开始学习</span></div>
+      </a>
+
+      <a class="course-card" href="%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93%20200%20%E9%A2%98-%E8%AF%BE%E4%BB%B6/03-RAG%E6%A3%80%E7%B4%A2%E5%A2%9E%E5%BC%BA%E3%80%81Chunk%E7%AD%96%E7%95%A5%E4%B8%8E%E9%87%8D%E6%8E%92%E7%AF%87%EF%BC%88Q51-Q75%EF%BC%89.html">
+        <div class="card-top">
+          <span class="lesson-no">第 04 讲</span>
+          <span class="play-icon">▶</span>
+        </div>
+        <h3 class="lesson-title">RAG 检索增强、Chunk 策略与重排篇（Q51-Q75）</h3>
+        <p class="lesson-desc">七阶段 Pipeline 与指标：</p>
+        <ul class="lesson-points"><li>Q56-Q60：向量检索深度</li><li>Q61-Q65：Reranker 与精排</li><li>Q66-Q70：RAG 高级策略</li><li>Q71-Q75 快速过</li><li>延伸：RAG 面试高频追问</li></ul>
+        <div class="card-foot"><span class="start-btn">开始学习</span></div>
+      </a>
+
+      <a class="course-card" href="%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93%20200%20%E9%A2%98-%E8%AF%BE%E4%BB%B6/04-%E8%AE%B0%E5%BF%86%E6%9C%BA%E5%88%B6%E3%80%81%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AE%A1%E7%90%86%E4%B8%8EToolCall%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86%E7%AF%87%EF%BC%88Q76-Q100%EF%BC%89.html">
+        <div class="card-top">
+          <span class="lesson-no">第 05 讲</span>
+          <span class="play-icon">▶</span>
+        </div>
+        <h3 class="lesson-title">记忆机制、上下文管理与 Tool Call 异常处理篇（Q76-Q100）</h3>
+        <p class="lesson-desc">三级降级策略：</p>
+        <ul class="lesson-points"><li>Q77：上下文窗口快用完了怎么办？</li><li>Q81-Q85：记忆深度</li><li>Q86-Q90：工具调用高级</li><li>Q91-Q100：异常处理与安全</li></ul>
+        <div class="card-foot"><span class="start-btn">开始学习</span></div>
+      </a>
+
+      <a class="course-card" href="%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93%20200%20%E9%A2%98-%E8%AF%BE%E4%BB%B6/05-Agent%E6%9E%B6%E6%9E%84%E3%80%81Swarm%E5%8D%8F%E4%BD%9C%E4%B8%8E%E5%8F%8D%E6%80%9D%E6%9C%BA%E5%88%B6%E7%AF%87%EF%BC%88Q101-Q130%EF%BC%89.html">
+        <div class="card-top">
+          <span class="lesson-no">第 06 讲</span>
+          <span class="play-icon">▶</span>
+        </div>
+        <h3 class="lesson-title">Agent 架构、Swarm 协作与反思机制篇（Q101-Q130）</h3>
+        <p class="lesson-desc">核心循环：Reasoning（思考）→ Action（行动）→ Observation（观察）→ 循环</p>
+        <ul class="lesson-points"><li>Q106-Q110：Agent 架构深度</li><li>Q121-Q130 快速过</li><li>延伸：Agent 面试万能答题框架</li></ul>
+        <div class="card-foot"><span class="start-btn">开始学习</span></div>
+      </a>
+
+      <a class="course-card" href="%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93%20200%20%E9%A2%98-%E8%AF%BE%E4%BB%B6/06-%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7%E3%80%81%E5%AE%89%E5%85%A8%E8%84%B1%E6%95%8F%E4%B8%8E%E8%BF%90%E7%BB%B4%E7%AF%87%EF%BC%88Q131-Q160%EF%BC%89.html">
+        <div class="card-top">
+          <span class="lesson-no">第 07 讲</span>
+          <span class="play-icon">▶</span>
+        </div>
+        <h3 class="lesson-title">可观测性、安全脱敏与运维篇（Q131-Q160）</h3>
+        <p class="lesson-desc">好的日志格式（JSON 结构化）：</p>
+        <ul class="lesson-points"><li>Q135-Q140：安全深度</li><li>Q141-Q150：运维实操</li><li>Q151-Q160：高级运维</li></ul>
+        <div class="card-foot"><span class="start-btn">开始学习</span></div>
+      </a>
+
+      <a class="course-card" href="%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93%20200%20%E9%A2%98-%E8%AF%BE%E4%BB%B6/07-%E8%BE%B9%E7%BC%98%E9%83%A8%E7%BD%B2%E3%80%81%E6%8E%A8%E7%90%86%E5%8A%A0%E9%80%9F%E4%B8%8ELoRA%E5%BE%AE%E8%B0%83%E7%AF%87%EF%BC%88Q161-Q180%EF%BC%89.html">
+        <div class="card-top">
+          <span class="lesson-no">第 08 讲</span>
+          <span class="play-icon">▶</span>
+        </div>
+        <h3 class="lesson-title">边缘部署、推理加速与 LoRA 微调篇（Q161-Q180）</h3>
+        <p class="lesson-desc">核心技术：PagedAttention（分页注意力）</p>
+        <ul class="lesson-points"><li>Q165：微调大模型需要多少数据？</li><li>Q166-Q170：微调深度</li><li>Q171-Q175：推理优化</li><li>Q176-Q180 快速过</li></ul>
+        <div class="card-foot"><span class="start-btn">开始学习</span></div>
+      </a>
+
+      <a class="course-card" href="%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93%20200%20%E9%A2%98-%E8%AF%BE%E4%BB%B6/08-%E4%BC%81%E4%B8%9A%E7%9C%9F%E5%AE%9E%E8%90%BD%E5%9C%B0%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1%E5%A4%A7%E9%A2%98%E7%B2%BE%E8%A7%A3%EF%BC%88Q181-Q200%EF%BC%89.html">
+        <div class="card-top">
+          <span class="lesson-no">第 09 讲</span>
+          <span class="play-icon">▶</span>
+        </div>
+        <h3 class="lesson-title">企业真实落地系统设计大题精解（Q181-Q200）</h3>
+        <p class="lesson-desc">需求：支持 100 万 DAU 的 7×24 智能客服，能自动回答 80% 的问题，剩余 20% 转人工。</p>
+        <ul class="lesson-points"><li>Q181：设计一个高并发智能客服系统</li><li>Q183：设计一个企业私有知识库问答系统</li><li>Q185-Q190：更多系统设计题</li><li>Q191-Q195：架构权衡</li><li>Q196-Q200：终极大题</li></ul>
+        <div class="card-foot"><span class="start-btn">开始学习</span></div>
+      </a>
+    </div>
+  </div>
+  <div class="footer">课程主页 · 点击任意课时进入幻灯片学习</div>
+</body>
+</html>

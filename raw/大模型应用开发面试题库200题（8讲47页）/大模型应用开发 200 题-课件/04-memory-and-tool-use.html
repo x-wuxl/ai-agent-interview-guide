@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>第四章：记忆机制、上下文管理与 Tool Call 异常处理篇（Q76-Q100）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" id="theme">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1e293b;
+            --accent-color: #2563eb;
+            --accent-2: #7c3aed;
+            --accent-3: #059669;
+            --border-color: #e2e8f0;
+            --card-bg: rgba(241, 245, 249, 0.7);
+        }
+        body { background: radial-gradient(circle at 30% 20%, #ffffff 0%, #f8fafc 60%, #f1f5f9 100%); }
+        .reveal { font-family: 'Noto Sans SC', sans-serif; color: var(--text-color); }
+
+        /* Typography */
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Noto Sans SC', sans-serif;
+            text-transform: none; letter-spacing: normal; word-break: break-word;
+        }
+        .reveal h1.main-title { font-weight: 900; color: #0f172a; font-size: 2.8em; text-shadow: 0 4px 24px rgba(37,99,235,0.18); margin-bottom: 0.3em; }
+        .reveal .main-subtitle { font-weight: 300; color: #64748b; font-size: 1.1em; line-height: 1.6; max-width: 800px; margin: 0 auto; }
+
+        .reveal h2.section-h2 {
+            color: transparent; background: linear-gradient(90deg, var(--accent-color), var(--accent-2));
+            -webkit-background-clip: text; background-clip: text;
+            font-weight: 800; font-size: 2.2em; border-bottom: 2px solid var(--border-color); padding-bottom: 0.3em; display: inline-block;
+        }
+        .reveal h3.section-h3 { color: #0f172a; font-weight: 700; font-size: 1.5em; text-align: left; border-left: 4px solid var(--accent-color); padding-left: 0.6em; margin-bottom: 1em; }
+
+        .reveal p, .reveal li { font-size: 0.95em; line-height: 1.7; text-align: left; margin-bottom: 0.8em; word-break: break-word; }
+        .reveal strong { color: #1d4ed8; font-weight: 700; }
+        .reveal em { color: #475569; }
+
+        /* Layouts */
+        .title-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: center; }
+        .content-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: flex-start; padding: 2% 5% !important; }
+        .slide-content-wrapper { width: 100%; max-height: 86vh; overflow-y: auto; padding-right: 15px; }
+        .content-slide.present .slide-content-wrapper > * { animation: fadeUp 0.5s ease both; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px);} to { opacity: 1; transform: none;} }
+
+        /* Scrollbar */
+        .slide-content-wrapper::-webkit-scrollbar { width: 6px; }
+        .slide-content-wrapper::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+        /* Badges & Hints */
+        .label-badge, .chapter-badge {
+            background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); color: var(--accent-color);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.6em; font-weight: 700; margin-bottom: 2em; letter-spacing: 2px;
+        }
+        .scroll-hint { margin-top: 4em; font-size: 0.6em; color: #94a3b8; opacity: 0.9; }
+
+        /* Blockquotes */
+        .reveal blockquote {
+            width: 100%; text-align: left; margin: 1em 0; padding: 1em 1.5em;
+            background: var(--card-bg); border-left: 4px solid var(--accent-color);
+            border-radius: 0 8px 8px 0; font-style: normal; font-size: 0.9em; box-shadow: none;
+        }
+
+        /* Inline Code */
+        .reveal code { font-family: 'Fira Code', monospace; background: #f1f5f9; color: #db2777; padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.85em; }
+
+        /* Mac Window Code Blocks */
+        .mac-window {
+            background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;
+            margin: 1em 0; width: 100%; box-shadow: 0 8px 24px rgba(15,23,42,0.10); overflow: hidden; text-align: left;
+        }
+        .mac-header { background: #eef2f7; padding: 8px 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e2e8f0; }
+        .mac-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .mac-lang { margin-left: auto; color: #94a3b8; font-size: 0.6em; font-family: 'Fira Code', monospace; text-transform: uppercase; }
+        .reveal pre { margin: 0; width: 100%; box-shadow: none; display: block; }
+        .reveal pre code {
+            padding: 1.2em; font-size: 0.75em; line-height: 1.5; font-family: 'Fira Code', monospace;
+            background: transparent; color: inherit; max-height: 55vh; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+        }
+
+        /* Tables + Bars */
+        .table-wrapper { width: 100%; overflow-x: auto; margin: 1em 0; }
+        .reveal table.data-table { width: 100%; margin: 0; font-size: 0.8em; border-collapse: collapse; }
+        .reveal table.data-table th { background: rgba(37,99,235,0.08); color: #1e293b; font-weight: 700; padding: 10px 14px; border-bottom: 2px solid var(--accent-color); text-align: left; }
+        .reveal table.data-table td { padding: 9px 14px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        .reveal table.data-table tr:nth-child(even) { background: rgba(15,23,42,0.02); }
+        .reveal table.data-table tr:hover { background: rgba(37,99,235,0.06); }
+        .bar-cell { min-width: 160px; }
+        .bar-val { font-weight: 600; color: #1d4ed8; margin-bottom: 4px; }
+        .bar-track { height: 7px; background: rgba(15,23,42,0.08); border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-color), var(--accent-2)); box-shadow: 0 0 6px rgba(37,99,235,0.35); }
+
+        /* KPI Cards */
+        .kpi-grid { display: flex; flex-wrap: wrap; gap: 16px; width: 100%; margin: 0.8em 0; }
+        .kpi-card {
+            flex: 1 1 160px; min-width: 150px; padding: 18px 20px; border-radius: 14px;
+            background: linear-gradient(145deg, rgba(37,99,235,0.07), rgba(124,58,237,0.05));
+            border: 1px solid rgba(37,99,235,0.18); box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+        }
+        .kpi-value { font-size: 2.1em; font-weight: 900; line-height: 1; color: #0f172a; background: linear-gradient(90deg,#2563eb,#7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .kpi-unit { font-size: 0.45em; font-weight: 700; margin-left: 4px; -webkit-text-fill-color: #64748b; }
+        .kpi-label { margin-top: 8px; font-size: 0.8em; font-weight: 700; color: #1e293b; }
+        .kpi-desc { margin-top: 4px; font-size: 0.7em; color: #64748b; line-height: 1.4; }
+
+        /* Callouts */
+        .callout { display: flex; gap: 14px; width: 100%; margin: 1em 0; padding: 14px 18px; border-radius: 12px; text-align: left; background: var(--card-bg); border: 1px solid var(--border-color); }
+        .callout-icon { font-size: 1.4em; line-height: 1.4; }
+        .callout-body { flex: 1; font-size: 0.85em; }
+        .callout-body :first-child { margin-top: 0; } .callout-body :last-child { margin-bottom: 0; }
+        .callout-tip { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+        .callout-note { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-info { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-warning { border-left: 4px solid #fbbf24; background: rgba(251,191,36,0.08); }
+        .callout-danger { border-left: 4px solid #f87171; background: rgba(248,113,113,0.08); }
+        .callout-success { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+
+        /* Mermaid */
+        .mermaid-wrap { width: 100%; display: flex; justify-content: center; margin: 0.5em 0; }
+        .reveal .mermaid { background: transparent; font-size: 0.9em; max-height: 70vh; }
+        .reveal .mermaid svg { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+            
+        <section class="title-slide">
+            <div class="label-badge">大模型应用开发 200 题 · 章节 04</div>
+            <h1 class="main-title">第四章：记忆机制、上下文管理与 Tool Call 异常处理篇（Q76-Q100）</h1>
+            <div class="main-subtitle">Agent 的记忆和工具调用是最容易出 Bug 的地方——面试官最爱挖的坑</div>
+            <div class="scroll-hint">
+                <p>按 <strong>Space</strong> 键查看全景鸟瞰视图</p>
+                <p>按 <strong>↓</strong> 或 <strong>→</strong> 键开始阅读</p>
+            </div>
+        </section>
+    <section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q76：大模型的&quot;记忆&quot;有哪几种实现方式？各自的优缺点？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>类型</th><th>原理</th><th>优点</th><th>缺点</th><th>适合</th></tr></thead><tbody><tr><td>窗口记忆</td><td>保留最近 N 条消息</td><td>简单</td><td>丢失早期信息</td><td>短对话</td></tr><tr><td>摘要记忆</td><td>定期用 LLM 压缩旧消息为摘要</td><td>保留关键信息</td><td>压缩消耗 Token</td><td>中等对话</td></tr><tr><td>向量记忆</td><td>每条消息入向量库，按相关性召回</td><td>精准回忆</td><td>实现复杂</td><td>长期记忆</td></tr><tr><td>知识图谱记忆</td><td>提取实体关系存入图数据库</td><td>结构化</td><td>最复杂</td><td>用户画像</td></tr><tr><td><strong>混合记忆</strong></td><td>窗口（近期）+ 摘要（中期）+ 向量（长期）</td><td>全面</td><td>复杂</td><td><strong>生产首选</strong></td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q77：上下文窗口快用完了怎么办？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>三级降级策略</strong>：</p>
+
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">Token 使用率 &lt; 60%  → 正常运行
+Token 使用率 60-80% → 触发摘要压缩（压缩旧消息）
+Token 使用率 &gt; 80%  → 紧急裁剪（只保留 System Prompt + 最近 5 条 + 摘要）
+Token 使用率 &gt; 95%  → 强制截断（丢弃最旧的消息，保证不超限）</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q78：Tool Call（工具调用）的执行流程是怎样的？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">[用户提问] → [LLM 思考] → [决定调用工具 Tool A]
+                              ↓
+                    [执行 Tool A] → 返回结果
+                              ↓
+                    [LLM 继续思考] → [是否还需要工具？]
+                         ├── 是 → 调用 Tool B → 执行 → 返回
+                         └── 否 → 生成最终回答</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>关键面试点</strong>：LLM 不直接执行工具——它只是输出&quot;我想调用 XX 工具，参数是 YY&quot;。实际执行由<strong>你的代码</strong>完成。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q79：Tool Call 参数残缺或格式错误怎么办？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>三层防御</strong>：</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>层级</th><th>方法</th><th>示例</th></tr></thead><tbody><tr><td>预防</td><td>Pydantic Schema 定义严格的参数类型</td><td><code>city: str = Field(description=&quot;城市名&quot;)</code></td></tr><tr><td>检测</td><td>调用前验证参数完整性</td><td><code>if not args.get(&quot;city&quot;): return error</code></td></tr><tr><td>自愈</td><td>将错误信息返回给 LLM 让它修正</td><td><code>&quot;参数 city 缺失，请重新提供&quot;</code></td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q80：如何阻止 Agent 的工具调用死循环？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>致命场景</strong>：Agent 反复调用同一个工具——搜索 → 不满意 → 再搜索 → 还不满意 → 再搜索...无限循环</p>
+
+
+<p><strong>防御机制</strong>：</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>方法</th><th>实现</th><th>推荐度</th></tr></thead><tbody><tr><td><strong>迭代计数器</strong></td><td class="bar-cell">
+                    <div class="bar-val"><code>if iteration &gt; 5: 强制停止</code></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+                </td><td>⭐⭐⭐⭐⭐</td></tr><tr><td>工具调用频率限制</td><td class="bar-cell">
+                    <div class="bar-val">同一工具 3 秒内不能调用两次</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+                </td><td>⭐⭐⭐⭐</td></tr><tr><td>结果去重</td><td>如果工具返回和上次相同结果 → 停止</td><td>⭐⭐⭐</td></tr><tr><td>总 Token 上限</td><td class="bar-cell">
+                    <div class="bar-val">单次对话 Token &gt; 10000 → 强制结束</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td><td>⭐⭐⭐⭐</td></tr><tr><td>轨迹检测</td><td>检测是否出现 A→B→A→B 的重复模式</td><td>⭐⭐⭐⭐</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<blockquote>
+<p><strong>面试高分答案</strong>：提到&quot;迭代计数器 + 轨迹检测&quot;的组合防御，然后补充&quot;LangGraph 中用 State 的 iteration_count 字段 + 条件边 should_continue 实现&quot;。</p>
+</blockquote>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q81-Q85：记忆深度</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q81</strong>：什么是 MemGPT？它解决了什么问题？
+→ MemGPT 模拟操作系统的虚拟内存机制——将消息分为&quot;主存&quot;（上下文窗口内）和&quot;外存&quot;（向量数据库），Agent 自主决定何时将信息从外存调入主存。解决了上下文窗口有限的根本问题。</p>
+
+
+<p><strong>Q82</strong>：如何实现&quot;Agent 记住用户偏好&quot;？
+→ 每次对话结束后，用 LLM 提取用户偏好（如&quot;喜欢简洁回答&quot;&quot;是前端开发者&quot;），存入用户画像（Redis/PostgreSQL）。下次对话时注入 System Prompt。</p>
+
+
+<p><strong>Q83</strong>：Conversation Summary Buffer Memory 是什么？
+→ LangChain 的一种混合记忆：最近的消息保持原样，更早的消息被压缩为摘要。Buffer 大小可配置（如最近 5 条原样 + 之前的全部压缩为一段摘要）。</p>
+
+
+<p><strong>Q84</strong>：多轮对话中，如何处理代词指代消解？
+→ 用户说&quot;它怎么样？&quot;——&quot;它&quot;指什么？解决：在发送给 LLM 前，将完整的对话历史一起发送（LLM 自然能理解上下文中的指代）。或者用独立的 NLU 模块做指代消解后再检索。</p>
+
+
+<p><strong>Q85</strong>：Agent 的&quot;working memory&quot;和&quot;episodic memory&quot;有什么区别？
+→ Working Memory = 当前任务的即时上下文（如当前计划、中间结果）；Episodic Memory = 历史交互经验（如&quot;用户上次问过 XX，我给的方案是 YY&quot;）。前者存在 State 中，后者存在向量库中。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q86-Q90：工具调用高级</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q86</strong>：Parallel Tool Calling 是什么？什么时候用？
+→ 模型同时输出多个 tool_calls，你的代码并行执行它们。适合独立的工具调用（如同时查天气和查股价）。注意：有依赖关系的调用不能并行（如先查城市再查天气）。</p>
+
+
+<p><strong>Q87</strong>：如何设计工具的 description 让模型准确选择？
+→ Description 要具体、明确、有边界。反模式：&quot;查询信息&quot;（太模糊）。好模式：&quot;查询指定城市的实时天气，包括温度、湿度、风速。输入参数：city（字符串，如&#39;北京&#39;）&quot;。</p>
+
+
+<p><strong>Q88</strong>：工具调用超时怎么处理？
+→ 设置超时（如 10 秒）。超时后返回错误信息给 LLM：&quot;工具 get_weather 调用超时（&gt;10s），请换个方式回答或告诉用户稍后重试&quot;。LLM 会根据错误信息调整策略。</p>
+
+
+<p><strong>Q89</strong>：Function Calling 和 Tool Calling 有什么区别？
+→ Function Calling 是 OpenAI 旧版 API 的叫法；Tool Calling 是新版统一叫法。本质相同，但新版 Tool Calling 支持并行调用和更灵活的 Schema。</p>
+
+
+<p><strong>Q90</strong>：如何限制 Agent 只能调用特定的工具？
+→ 在 <code>bind_tools</code> 时只传入允许的工具列表。更细粒度的控制：用 <code>tool_choice</code> 参数——<code>&quot;auto&quot;</code>（模型自主选择）、<code>&quot;none&quot;</code>（禁止调用工具）、<code>{&quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: &quot;get_weather&quot;}}</code>（强制调用特定工具）。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q91-Q100：异常处理与安全</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q91</strong>：Agent 执行过程中 LLM API 挂了怎么办？
+→ 三级降级：① 重试（3 次指数退避）② 切换备用模型 ③ 返回友好错误信息 + 缓存最近的成功回答作为 fallback。</p>
+
+
+<p><strong>Q92</strong>：如何防止 Agent 通过工具执行危险操作？
+→ 最小权限原则——数据库工具只给 SELECT 权限，文件工具只允许读取指定目录，网络工具限制可访问的域名白名单。在工具执行前加审批节点（Human-in-the-Loop）。</p>
+
+
+<p><strong>Q93</strong>：Agent 的&quot;幻觉工具调用&quot;是什么？
+→ 模型调用了一个不存在的工具名，或者参数完全编造。解决：在执行前校验工具名是否在允许列表中，参数是否通过 Schema 验证。</p>
+
+
+<p><strong>Q94</strong>：如何记录 Agent 的完整执行轨迹用于审计？
+→ 使用 LangSmith 或自建日志系统，记录每一步的：输入 → LLM 决策 → 工具调用 → 工具结果 → 下一步决策。保留至少 30 天。</p>
+
+
+<p><strong>Q95</strong>：什么是&quot;Agent 的安全沙盒&quot;？
+→ 将 Agent 可执行的操作限制在隔离环境中——代码执行用 Docker 容器，文件访问限制在指定目录，网络请求限制白名单。即使 Agent 被 Prompt Injection 也无法造成实际损害。</p>
+
+
+<p><strong>Q96</strong>：多轮对话的&quot;状态一致性&quot;怎么保证？
+→ 使用 LangGraph Checkpointer 做状态持久化。每次节点执行后自动保存 State 快照。请求失败时可以回滚到上一个一致状态重试。</p>
+
+
+<p><strong>Q97</strong>：Agent 的&quot;置信度&quot;怎么评估？
+→ ① 让 LLM 自评 confidence（0-1），但可靠性有限 ② 多次采样取一致性比例（3 次采样有 3 次相同 = 高置信） ③ 检索结果的 Reranker 分数作为证据置信度。</p>
+
+
+<p><strong>Q98</strong>：什么是 Toolformer？与 Function Calling 有什么关系？
+→ Toolformer 是 Meta 的论文——让模型在训练时学习何时以及如何调用 API。Function Calling 是推理时的工程实现。前者是学术研究，后者是工程落地。</p>
+
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q99</strong>：如何测试 Agent 的工具调用能力？
+→ 构建测试用例集：<code>[{&quot;input&quot;: &quot;北京天气&quot;, &quot;expected_tool&quot;: &quot;get_weather&quot;, &quot;expected_args&quot;: {&quot;city&quot;: &quot;北京&quot;}}]</code>，运行 Agent 后检查是否调用了正确的工具和参数。覆盖：正常调用、参数缺失、不需要工具、多工具等场景。</p>
+
+
+<p><strong>Q100</strong>：Agent 的&quot;规划能力&quot;和&quot;执行能力&quot;应该分开还是合一？
+→ <strong>分开更好</strong>——Plan-and-Execute 架构。Planner 用强模型（GPT-4o）生成计划，Executor 用便宜模型（GPT-4o-mini）逐步执行。这样既保证规划质量，又控制执行成本。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">本章小结</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>核心考点</th><th>高频关键词</th></tr></thead><tbody><tr><td>记忆类型</td><td>窗口/摘要/向量/图谱/混合记忆, MemGPT</td></tr><tr><td>上下文管理</td><td>Token 预算、摘要压缩、滑动窗口</td></tr><tr><td>工具调用</td><td>Parallel Calling, tool_choice, Schema</td></tr><tr><td>异常处理</td><td>死循环检测、参数校验、超时控制</td></tr><tr><td>安全</td><td>最小权限、沙盒隔离、审计日志</td></tr></tbody></table></div>
+                </div>
+            </section>
+</section>
+
+        <section class="title-slide">
+            <h1 class="main-title" style="color: #2563eb">THANKS</h1>
+            <div class="main-subtitle">第四章：记忆机制、上下文管理与 Tool Call 异常处理篇（Q76-Q100） · 完</div>
+        </section>
+    
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/zoom/zoom.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, center: false, controls: true, progress: true,
+            transition: 'slide', backgroundTransition: 'fade', slideNumber: 'c/t',
+            width: 1280, height: 720, margin: 0.08,
+            plugins: [ RevealHighlight, RevealZoom ]
+        });
+        
+    </script>
+</body>
+</html>

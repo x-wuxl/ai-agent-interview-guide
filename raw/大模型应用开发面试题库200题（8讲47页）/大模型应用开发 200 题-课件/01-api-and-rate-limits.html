@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>第一章：API 吞吐、并发与 Token 优化篇（Q1-Q25）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" id="theme">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1e293b;
+            --accent-color: #2563eb;
+            --accent-2: #7c3aed;
+            --accent-3: #059669;
+            --border-color: #e2e8f0;
+            --card-bg: rgba(241, 245, 249, 0.7);
+        }
+        body { background: radial-gradient(circle at 30% 20%, #ffffff 0%, #f8fafc 60%, #f1f5f9 100%); }
+        .reveal { font-family: 'Noto Sans SC', sans-serif; color: var(--text-color); }
+
+        /* Typography */
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Noto Sans SC', sans-serif;
+            text-transform: none; letter-spacing: normal; word-break: break-word;
+        }
+        .reveal h1.main-title { font-weight: 900; color: #0f172a; font-size: 2.8em; text-shadow: 0 4px 24px rgba(37,99,235,0.18); margin-bottom: 0.3em; }
+        .reveal .main-subtitle { font-weight: 300; color: #64748b; font-size: 1.1em; line-height: 1.6; max-width: 800px; margin: 0 auto; }
+
+        .reveal h2.section-h2 {
+            color: transparent; background: linear-gradient(90deg, var(--accent-color), var(--accent-2));
+            -webkit-background-clip: text; background-clip: text;
+            font-weight: 800; font-size: 2.2em; border-bottom: 2px solid var(--border-color); padding-bottom: 0.3em; display: inline-block;
+        }
+        .reveal h3.section-h3 { color: #0f172a; font-weight: 700; font-size: 1.5em; text-align: left; border-left: 4px solid var(--accent-color); padding-left: 0.6em; margin-bottom: 1em; }
+
+        .reveal p, .reveal li { font-size: 0.95em; line-height: 1.7; text-align: left; margin-bottom: 0.8em; word-break: break-word; }
+        .reveal strong { color: #1d4ed8; font-weight: 700; }
+        .reveal em { color: #475569; }
+
+        /* Layouts */
+        .title-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: center; }
+        .content-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: flex-start; padding: 2% 5% !important; }
+        .slide-content-wrapper { width: 100%; max-height: 86vh; overflow-y: auto; padding-right: 15px; }
+        .content-slide.present .slide-content-wrapper > * { animation: fadeUp 0.5s ease both; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px);} to { opacity: 1; transform: none;} }
+
+        /* Scrollbar */
+        .slide-content-wrapper::-webkit-scrollbar { width: 6px; }
+        .slide-content-wrapper::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+        /* Badges & Hints */
+        .label-badge, .chapter-badge {
+            background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); color: var(--accent-color);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.6em; font-weight: 700; margin-bottom: 2em; letter-spacing: 2px;
+        }
+        .scroll-hint { margin-top: 4em; font-size: 0.6em; color: #94a3b8; opacity: 0.9; }
+
+        /* Blockquotes */
+        .reveal blockquote {
+            width: 100%; text-align: left; margin: 1em 0; padding: 1em 1.5em;
+            background: var(--card-bg); border-left: 4px solid var(--accent-color);
+            border-radius: 0 8px 8px 0; font-style: normal; font-size: 0.9em; box-shadow: none;
+        }
+
+        /* Inline Code */
+        .reveal code { font-family: 'Fira Code', monospace; background: #f1f5f9; color: #db2777; padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.85em; }
+
+        /* Mac Window Code Blocks */
+        .mac-window {
+            background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;
+            margin: 1em 0; width: 100%; box-shadow: 0 8px 24px rgba(15,23,42,0.10); overflow: hidden; text-align: left;
+        }
+        .mac-header { background: #eef2f7; padding: 8px 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e2e8f0; }
+        .mac-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .mac-lang { margin-left: auto; color: #94a3b8; font-size: 0.6em; font-family: 'Fira Code', monospace; text-transform: uppercase; }
+        .reveal pre { margin: 0; width: 100%; box-shadow: none; display: block; }
+        .reveal pre code {
+            padding: 1.2em; font-size: 0.75em; line-height: 1.5; font-family: 'Fira Code', monospace;
+            background: transparent; color: inherit; max-height: 55vh; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+        }
+
+        /* Tables + Bars */
+        .table-wrapper { width: 100%; overflow-x: auto; margin: 1em 0; }
+        .reveal table.data-table { width: 100%; margin: 0; font-size: 0.8em; border-collapse: collapse; }
+        .reveal table.data-table th { background: rgba(37,99,235,0.08); color: #1e293b; font-weight: 700; padding: 10px 14px; border-bottom: 2px solid var(--accent-color); text-align: left; }
+        .reveal table.data-table td { padding: 9px 14px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        .reveal table.data-table tr:nth-child(even) { background: rgba(15,23,42,0.02); }
+        .reveal table.data-table tr:hover { background: rgba(37,99,235,0.06); }
+        .bar-cell { min-width: 160px; }
+        .bar-val { font-weight: 600; color: #1d4ed8; margin-bottom: 4px; }
+        .bar-track { height: 7px; background: rgba(15,23,42,0.08); border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-color), var(--accent-2)); box-shadow: 0 0 6px rgba(37,99,235,0.35); }
+
+        /* KPI Cards */
+        .kpi-grid { display: flex; flex-wrap: wrap; gap: 16px; width: 100%; margin: 0.8em 0; }
+        .kpi-card {
+            flex: 1 1 160px; min-width: 150px; padding: 18px 20px; border-radius: 14px;
+            background: linear-gradient(145deg, rgba(37,99,235,0.07), rgba(124,58,237,0.05));
+            border: 1px solid rgba(37,99,235,0.18); box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+        }
+        .kpi-value { font-size: 2.1em; font-weight: 900; line-height: 1; color: #0f172a; background: linear-gradient(90deg,#2563eb,#7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .kpi-unit { font-size: 0.45em; font-weight: 700; margin-left: 4px; -webkit-text-fill-color: #64748b; }
+        .kpi-label { margin-top: 8px; font-size: 0.8em; font-weight: 700; color: #1e293b; }
+        .kpi-desc { margin-top: 4px; font-size: 0.7em; color: #64748b; line-height: 1.4; }
+
+        /* Callouts */
+        .callout { display: flex; gap: 14px; width: 100%; margin: 1em 0; padding: 14px 18px; border-radius: 12px; text-align: left; background: var(--card-bg); border: 1px solid var(--border-color); }
+        .callout-icon { font-size: 1.4em; line-height: 1.4; }
+        .callout-body { flex: 1; font-size: 0.85em; }
+        .callout-body :first-child { margin-top: 0; } .callout-body :last-child { margin-bottom: 0; }
+        .callout-tip { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+        .callout-note { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-info { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-warning { border-left: 4px solid #fbbf24; background: rgba(251,191,36,0.08); }
+        .callout-danger { border-left: 4px solid #f87171; background: rgba(248,113,113,0.08); }
+        .callout-success { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+
+        /* Mermaid */
+        .mermaid-wrap { width: 100%; display: flex; justify-content: center; margin: 0.5em 0; }
+        .reveal .mermaid { background: transparent; font-size: 0.9em; max-height: 70vh; }
+        .reveal .mermaid svg { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+            
+        <section class="title-slide">
+            <div class="label-badge">大模型应用开发 200 题 · 章节 01</div>
+            <h1 class="main-title">第一章：API 吞吐、并发与 Token 优化篇（Q1-Q25）</h1>
+            <div class="main-subtitle">面试官最爱问的第一类问题：你的大模型应用如何处理高并发？Token 成本怎么控制？</div>
+            <div class="scroll-hint">
+                <p>按 <strong>Space</strong> 键查看全景鸟瞰视图</p>
+                <p>按 <strong>↓</strong> 或 <strong>→</strong> 键开始阅读</p>
+            </div>
+        </section>
+    <section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q1：OpenAI API 的 Rate Limit 机制是怎样的？你遇到 429 报错怎么处理？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>考点</strong>：API 限流机制 + 生产级容错</p>
+
+
+<p>OpenAI 的限流分两个维度：</p>
+
+<ul>
+<li><strong>RPM</strong>（Requests Per Minute）：每分钟请求次数</li>
+<li><strong>TPM</strong>（Tokens Per Minute）：每分钟 Token 数</li>
+</ul>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>Tier</th><th>RPM</th><th>TPM</th><th>触发条件</th></tr></thead><tbody><tr><td>Free</td><td class="bar-cell">
+                    <div class="bar-val">3</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+                </td><td>40K</td><td>注册即获得</td></tr><tr><td>Tier 1</td><td class="bar-cell">
+                    <div class="bar-val">500</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:10%"></div></div>
+                </td><td>200K</td><td>充值 $5+</td></tr><tr><td>Tier 2</td><td class="bar-cell">
+                    <div class="bar-val">5,000</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td><td>2M</td><td>充值 $50+</td></tr><tr><td>Tier 3</td><td class="bar-cell">
+                    <div class="bar-val">5,000</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td><td>10M</td><td>累计 $100+</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>429 报错处理方案</strong>：</p>
+
+<ol>
+<li><strong>指数退避重试</strong>：等待 1s → 2s → 4s → 8s，每次加随机抖动</li>
+<li><strong>令牌桶限流</strong>：在客户端维护一个令牌桶，提前控制发送速率</li>
+<li><strong>多 Key 轮询</strong>：准备 3-5 个 API Key，轮流使用</li>
+<li><strong>降级方案</strong>：主用 GPT-4o，429 时自动切 DeepSeek/Claude</li>
+</ol>
+
+
+<blockquote>
+<p><strong>面试加分</strong>：提到&quot;指数退避+随机抖动&quot;（Exponential Backoff with Jitter）会让面试官觉得你有生产经验。</p>
+</blockquote>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q2：中文场景下 Token 膨胀问题怎么解决？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>考点</strong>：Tokenizer 原理 + 成本优化</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>语言</th><th>&quot;你好世界&quot;</th><th>Token 数</th><th>膨胀率</th></tr></thead><tbody><tr><td>英文</td><td>&quot;Hello World&quot;</td><td class="bar-cell">
+                    <div class="bar-val">2</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:29%"></div></div>
+                </td><td>1x</td></tr><tr><td>中文 (GPT-4o)</td><td>&quot;你好世界&quot;</td><td class="bar-cell">
+                    <div class="bar-val">4</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:57%"></div></div>
+                </td><td>2x</td></tr><tr><td>中文 (GPT-3.5)</td><td>&quot;你好世界&quot;</td><td class="bar-cell">
+                    <div class="bar-val">7</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td><td>3.5x</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>解决方案</strong>：</p>
+
+<ol>
+<li>选择对中文友好的模型（DeepSeek、Qwen、GLM Token 效率更高）</li>
+<li>System Prompt 尽量用英文（模型理解英文 Prompt 效果一样好，但 Token 更少）</li>
+<li>去除 Prompt 中的冗余表述（&quot;请你帮我&quot; → 直接写指令）</li>
+<li>输出限制 <code>max_tokens</code>，避免模型输出过长</li>
+</ol>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q3：如何设计一个 Token 用量监控和预算告警系统？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>考点</strong>：可观测性 + 成本管控</p>
+
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">架构设计：
+
+[API 调用] → [Token 追踪中间件] → [时序数据库 (InfluxDB/Prometheus)]
+                                       ↓
+                                 [Grafana 仪表盘]
+                                       ↓
+                                 [告警规则引擎]
+                                   ├── 单次调用 &gt; 5000 token → 告警
+                                   ├── 日成本 &gt; ¥500 → 告警
+                                   └── 异常模型调用 → 告警</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>关键指标</strong>：</p>
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>指标</th><th>健康值</th><th>告警阈值</th></tr></thead><tbody><tr><td>平均 Token/请求</td><td class="bar-cell">
+                    <div class="bar-val">500-1500</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td><td>&gt; 5000</td></tr><tr><td>日总 Token</td><td>根据预算</td><td>&gt; 日预算 80%</td></tr><tr><td>429 错误率</td><td class="bar-cell">
+                    <div class="bar-val">&lt; 0.5%</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+                </td><td>&gt; 5%</td></tr><tr><td>P95 延迟</td><td class="bar-cell">
+                    <div class="bar-val">&lt; 5s</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+                </td><td>&gt; 15s</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q4：如何实现多模型负载均衡和灾备切换？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>考点</strong>：高可用架构</p>
+
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">设计思路：
+
+[请求入口]
+    ↓
+[模型路由器]
+    ├── 健康检查：每 30s 探活各模型 API
+    ├── 权重分配：GPT-4o 70%, Claude 20%, DeepSeek 10%
+    ├── 失败切换：主模型 3 次失败 → 自动切备用
+    └── 成本路由：简单问题 → 便宜模型，复杂问题 → 强模型</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>面试关键词</strong>：加权轮询（Weighted Round Robin）、熔断器模式（Circuit Breaker）、主备切换（Active-Standby）</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q5：Streaming（流式输出）的底层原理是什么？为什么用 SSE 而不是 WebSocket？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>考点</strong>：网络协议选型</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>维度</th><th>SSE</th><th>WebSocket</th></tr></thead><tbody><tr><td>方向</td><td>服务端 → 客户端（单向）</td><td>双向</td></tr><tr><td>连接</td><td>HTTP 长连接</td><td>独立协议</td></tr><tr><td>复杂度</td><td>低（标准 HTTP）</td><td>高（需要握手升级）</td></tr><tr><td>代理/CDN 兼容</td><td>好（标准 HTTP）</td><td>差（需要特殊配置）</td></tr><tr><td>断线重连</td><td>内置（EventSource 自动重连）</td><td>需自己实现</td></tr><tr><td>适合场景</td><td><strong>LLM 流式输出</strong>（只需服务端推送）</td><td>实时聊天/游戏（需要双向）</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>答案要点</strong>：LLM 流式输出是<strong>单向推送</strong>（服务端→客户端），SSE 完美匹配。WebSocket 虽然也能做但杀鸡用牛刀——增加了不必要的复杂度和代理兼容问题。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q6-Q10：并发与批处理</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q6</strong>：你如何实现批量 Embedding 的并发控制？
+→ 答：使用 <code>asyncio.Semaphore(10)</code> 控制最大并发数 + <code>asyncio.gather()</code> 并发执行 + 失败重试</p>
+
+
+<p><strong>Q7</strong>：OpenAI 的 Batch API 是什么？什么时候用？
+→ 答：批量任务 API，异步执行，价格便宜 50%，适合不需要实时响应的场景（如批量翻译、数据标注）</p>
+
+
+<p><strong>Q8</strong>：如何估算一个 RAG 系统的每日 Token 消耗和成本？
+→ 答：<code>日成本 = DAU × 平均对话轮数 × 每轮 Token数 × 单价/Token</code>。需要区分输入 Token 和输出 Token 分别计价。</p>
+
+
+<p><strong>Q9</strong>：max_tokens 和 temperature 参数如何影响响应质量和成本？
+→ 答：<code>max_tokens</code> 控制输出上限（越大成本越高）；<code>temperature</code> 控制随机性（0=确定性，1=创意），不影响成本。</p>
+
+
+<p><strong>Q10</strong>：如何处理超长输入（超过模型上下文窗口）？
+→ 答：三种方案——① 截断（简单但丢信息）②摘要压缩（LLM 先总结再问答）③ Map-Reduce（分块处理再合并）</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q11-Q15：Embedding 与向量化</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q11</strong>：BGE-M3 和 OpenAI text-embedding-3 有什么区别？怎么选？
+→ 答：BGE-M3 中文更强、开源免费、可本地部署（数据不出境）。OpenAI 的通用英文更好、速度更快（API 调用）。<strong>中文场景首选 BGE-M3</strong>。</p>
+
+
+<p><strong>Q12</strong>：Embedding 的维度越高越好吗？768 vs 1024 vs 3072？
+→ 答：不一定。维度高 → 表达能力强 → 但存储和检索成本也线性增长。1024 是当前最佳平衡点。3072（OpenAI）可以用 <code>dimensions</code> 参数降维到 1024 使用。</p>
+
+
+<p><strong>Q13</strong>：什么是&quot;Embedding 坍缩&quot;问题？
+→ 答：大量不同文本的 Embedding 向量集中在高维空间的某个小区域，导致向量相似度都很高，无法区分。解决：使用 <code>normalize_embeddings=True</code> + 选择高质量模型。</p>
+
+
+<p><strong>Q14</strong>：如何评估一个 Embedding 模型的中文质量？
+→ 答：用 <strong>MTEB（Massive Text Embedding Benchmark）</strong> 的中文子集，看 Retrieval / STS / Classification 三项得分。</p>
+
+
+<p><strong>Q15</strong>：Embedding 缓存策略怎么设计？
+→ 答：对相同文本不重复调 API——用 <code>(text_hash → vector)</code> 的 Redis 缓存。命中率可达 30-60%，节省大量 Embedding 调用成本。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q16-Q20：性能优化</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q16</strong>：LLM 应用的延迟瓶颈通常在哪？怎么优化？
+→ 答：① 首 Token 延迟（TTFT）：选择低延迟模型 ② 输出速度（TPS）：控制 max_tokens ③ 网络：使用就近的 API 端点 ④ 上下文：减少 Prompt 长度</p>
+
+
+<p><strong>Q17</strong>：如何做 Prompt 缓存？
+→ 答：如果 System Prompt 不变（只有 User 消息变），用 <code>cached_prompt_prefix</code> 或 OpenAI 的 Prompt Caching 功能，重复的前缀部分不重新计费。</p>
+
+
+<p><strong>Q18</strong>：什么是 KV Cache？为什么它能加速推理？
+→ 答：KV Cache 缓存了已计算过的 Token 的 Key/Value 矩阵。生成第 N+1 个 Token 时，不需要重新计算前 N 个 Token 的注意力，只需要新 Token 与缓存的 KV 做一次注意力计算。</p>
+
+
+<p><strong>Q19</strong>：如何减少大模型的&quot;Thinking Time&quot;（推理延迟）？
+→ 答：① 使用更小的模型（GPT-4o-mini 比 GPT-4o 快 3 倍） ② 减少 Prompt 长度 ③ 限制 max_tokens ④ 使用流式输出（用户感知延迟更低）</p>
+
+
+<p><strong>Q20</strong>：vLLM 的 PagedAttention 原理是什么？为什么能提升吞吐量？
+→ 答：PagedAttention 把 KV Cache 切成固定大小的&quot;页&quot;，像操作系统的虚拟内存一样管理。避免了连续内存分配的碎片问题，GPU 显存利用率从 40% 提升到 90%+，吞吐量提升 2-4 倍。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q21-Q25：成本工程</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q21</strong>：如何设计一个大模型应用的成本中心？
+→ 答：按 <code>租户/场景/模型</code> 三维度计量。每次 API 调用记录 <code>(user_id, scenario, model, input_tokens, output_tokens, cost)</code>，按月汇总出报告。</p>
+
+
+<p><strong>Q22</strong>：Prompt Compression（提示压缩）技术有哪些？
+→ 答：① LLMLingua：删除不重要的 Token，压缩率 50%+ ② 摘要法：长文档先用 LLM 总结再查询 ③ AutoCompressor：训练一个专门的压缩模型</p>
+
+
+<p><strong>Q23</strong>：如何在不降低质量的前提下把 Token 成本降低 70%？
+→ 答：<strong>组合拳</strong>——① 模型降级（简单问题用 mini） ② Prompt 精简（去冗余，英文 System Prompt） ③ 输出限制（max_tokens） ④ 缓存（相同问题不重复调） ⑤ 批量 API（便宜 50%）</p>
+
+
+<p><strong>Q24</strong>：什么是&quot;级联推理&quot;（Cascading）？怎么实现？
+→ 答：先用便宜模型（GPT-4o-mini）回答，如果置信度低于阈值，再用贵模型（GPT-4o）重新回答。80% 的请求被便宜模型搞定，只有 20% 走贵模型，总成本降低 60%。</p>
+
+
+<p><strong>Q25</strong>：Function Calling 的 Token 是怎么计费的？
+→ 答：工具定义（JSON Schema）会被展开为文本注入 Prompt，<strong>也计入输入 Token</strong>。10 个工具的定义大约消耗 1000-2000 Token。因此绑定的工具不宜过多（推荐 3-5 个）。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">本章小结</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>核心考点</th><th>高频关键词</th></tr></thead><tbody><tr><td>限流处理</td><td>指数退避、令牌桶、多 Key 轮询、熔断器</td></tr><tr><td>Token 优化</td><td>中文膨胀、Prompt 压缩、KV Cache、级联推理</td></tr><tr><td>高并发</td><td>Semaphore、Batch API、负载均衡、灾备切换</td></tr><tr><td>成本管控</td><td>成本中心、Prompt 缓存、模型降级、输出限制</td></tr><tr><td>流式输出</td><td>SSE vs WebSocket、TTFT、TPS</td></tr></tbody></table></div>
+                </div>
+            </section>
+</section>
+
+        <section class="title-slide">
+            <h1 class="main-title" style="color: #2563eb">THANKS</h1>
+            <div class="main-subtitle">第一章：API 吞吐、并发与 Token 优化篇（Q1-Q25） · 完</div>
+        </section>
+    
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/zoom/zoom.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, center: false, controls: true, progress: true,
+            transition: 'slide', backgroundTransition: 'fade', slideNumber: 'c/t',
+            width: 1280, height: 720, margin: 0.08,
+            plugins: [ RevealHighlight, RevealZoom ]
+        });
+        
+    </script>
+</body>
+</html>

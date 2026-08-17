@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>第五章：Agent 架构、Swarm 协作与反思机制篇（Q101-Q130）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" id="theme">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1e293b;
+            --accent-color: #2563eb;
+            --accent-2: #7c3aed;
+            --accent-3: #059669;
+            --border-color: #e2e8f0;
+            --card-bg: rgba(241, 245, 249, 0.7);
+        }
+        body { background: radial-gradient(circle at 30% 20%, #ffffff 0%, #f8fafc 60%, #f1f5f9 100%); }
+        .reveal { font-family: 'Noto Sans SC', sans-serif; color: var(--text-color); }
+
+        /* Typography */
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Noto Sans SC', sans-serif;
+            text-transform: none; letter-spacing: normal; word-break: break-word;
+        }
+        .reveal h1.main-title { font-weight: 900; color: #0f172a; font-size: 2.8em; text-shadow: 0 4px 24px rgba(37,99,235,0.18); margin-bottom: 0.3em; }
+        .reveal .main-subtitle { font-weight: 300; color: #64748b; font-size: 1.1em; line-height: 1.6; max-width: 800px; margin: 0 auto; }
+
+        .reveal h2.section-h2 {
+            color: transparent; background: linear-gradient(90deg, var(--accent-color), var(--accent-2));
+            -webkit-background-clip: text; background-clip: text;
+            font-weight: 800; font-size: 2.2em; border-bottom: 2px solid var(--border-color); padding-bottom: 0.3em; display: inline-block;
+        }
+        .reveal h3.section-h3 { color: #0f172a; font-weight: 700; font-size: 1.5em; text-align: left; border-left: 4px solid var(--accent-color); padding-left: 0.6em; margin-bottom: 1em; }
+
+        .reveal p, .reveal li { font-size: 0.95em; line-height: 1.7; text-align: left; margin-bottom: 0.8em; word-break: break-word; }
+        .reveal strong { color: #1d4ed8; font-weight: 700; }
+        .reveal em { color: #475569; }
+
+        /* Layouts */
+        .title-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: center; }
+        .content-slide { height: 100%; display: flex !important; flex-direction: column; justify-content: center; align-items: flex-start; padding: 2% 5% !important; }
+        .slide-content-wrapper { width: 100%; max-height: 86vh; overflow-y: auto; padding-right: 15px; }
+        .content-slide.present .slide-content-wrapper > * { animation: fadeUp 0.5s ease both; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px);} to { opacity: 1; transform: none;} }
+
+        /* Scrollbar */
+        .slide-content-wrapper::-webkit-scrollbar { width: 6px; }
+        .slide-content-wrapper::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+        /* Badges & Hints */
+        .label-badge, .chapter-badge {
+            background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); color: var(--accent-color);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.6em; font-weight: 700; margin-bottom: 2em; letter-spacing: 2px;
+        }
+        .scroll-hint { margin-top: 4em; font-size: 0.6em; color: #94a3b8; opacity: 0.9; }
+
+        /* Blockquotes */
+        .reveal blockquote {
+            width: 100%; text-align: left; margin: 1em 0; padding: 1em 1.5em;
+            background: var(--card-bg); border-left: 4px solid var(--accent-color);
+            border-radius: 0 8px 8px 0; font-style: normal; font-size: 0.9em; box-shadow: none;
+        }
+
+        /* Inline Code */
+        .reveal code { font-family: 'Fira Code', monospace; background: #f1f5f9; color: #db2777; padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.85em; }
+
+        /* Mac Window Code Blocks */
+        .mac-window {
+            background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;
+            margin: 1em 0; width: 100%; box-shadow: 0 8px 24px rgba(15,23,42,0.10); overflow: hidden; text-align: left;
+        }
+        .mac-header { background: #eef2f7; padding: 8px 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e2e8f0; }
+        .mac-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .mac-lang { margin-left: auto; color: #94a3b8; font-size: 0.6em; font-family: 'Fira Code', monospace; text-transform: uppercase; }
+        .reveal pre { margin: 0; width: 100%; box-shadow: none; display: block; }
+        .reveal pre code {
+            padding: 1.2em; font-size: 0.75em; line-height: 1.5; font-family: 'Fira Code', monospace;
+            background: transparent; color: inherit; max-height: 55vh; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+        }
+
+        /* Tables + Bars */
+        .table-wrapper { width: 100%; overflow-x: auto; margin: 1em 0; }
+        .reveal table.data-table { width: 100%; margin: 0; font-size: 0.8em; border-collapse: collapse; }
+        .reveal table.data-table th { background: rgba(37,99,235,0.08); color: #1e293b; font-weight: 700; padding: 10px 14px; border-bottom: 2px solid var(--accent-color); text-align: left; }
+        .reveal table.data-table td { padding: 9px 14px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        .reveal table.data-table tr:nth-child(even) { background: rgba(15,23,42,0.02); }
+        .reveal table.data-table tr:hover { background: rgba(37,99,235,0.06); }
+        .bar-cell { min-width: 160px; }
+        .bar-val { font-weight: 600; color: #1d4ed8; margin-bottom: 4px; }
+        .bar-track { height: 7px; background: rgba(15,23,42,0.08); border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-color), var(--accent-2)); box-shadow: 0 0 6px rgba(37,99,235,0.35); }
+
+        /* KPI Cards */
+        .kpi-grid { display: flex; flex-wrap: wrap; gap: 16px; width: 100%; margin: 0.8em 0; }
+        .kpi-card {
+            flex: 1 1 160px; min-width: 150px; padding: 18px 20px; border-radius: 14px;
+            background: linear-gradient(145deg, rgba(37,99,235,0.07), rgba(124,58,237,0.05));
+            border: 1px solid rgba(37,99,235,0.18); box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+        }
+        .kpi-value { font-size: 2.1em; font-weight: 900; line-height: 1; color: #0f172a; background: linear-gradient(90deg,#2563eb,#7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .kpi-unit { font-size: 0.45em; font-weight: 700; margin-left: 4px; -webkit-text-fill-color: #64748b; }
+        .kpi-label { margin-top: 8px; font-size: 0.8em; font-weight: 700; color: #1e293b; }
+        .kpi-desc { margin-top: 4px; font-size: 0.7em; color: #64748b; line-height: 1.4; }
+
+        /* Callouts */
+        .callout { display: flex; gap: 14px; width: 100%; margin: 1em 0; padding: 14px 18px; border-radius: 12px; text-align: left; background: var(--card-bg); border: 1px solid var(--border-color); }
+        .callout-icon { font-size: 1.4em; line-height: 1.4; }
+        .callout-body { flex: 1; font-size: 0.85em; }
+        .callout-body :first-child { margin-top: 0; } .callout-body :last-child { margin-bottom: 0; }
+        .callout-tip { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+        .callout-note { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-info { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.08); }
+        .callout-warning { border-left: 4px solid #fbbf24; background: rgba(251,191,36,0.08); }
+        .callout-danger { border-left: 4px solid #f87171; background: rgba(248,113,113,0.08); }
+        .callout-success { border-left: 4px solid #34d399; background: rgba(52,211,153,0.08); }
+
+        /* Mermaid */
+        .mermaid-wrap { width: 100%; display: flex; justify-content: center; margin: 0.5em 0; }
+        .reveal .mermaid { background: transparent; font-size: 0.9em; max-height: 70vh; }
+        .reveal .mermaid svg { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+            
+        <section class="title-slide">
+            <div class="label-badge">大模型应用开发 200 题 · 章节 05</div>
+            <h1 class="main-title">第五章：Agent 架构、Swarm 协作与反思机制篇（Q101-Q130）</h1>
+            <div class="main-subtitle">Agent 不是简单的 LLM + 工具。架构设计、协作模式、反思能力决定了 Agent 的上限</div>
+            <div class="scroll-hint">
+                <p>按 <strong>Space</strong> 键查看全景鸟瞰视图</p>
+                <p>按 <strong>↓</strong> 或 <strong>→</strong> 键开始阅读</p>
+            </div>
+        </section>
+    <section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q101：ReAct Agent 的工作原理是什么？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>核心循环</strong>：Reasoning（思考）→ Action（行动）→ Observation（观察）→ 循环</p>
+
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">[用户问题] → [LLM 思考：我需要查天气] → [调用 get_weather]
+                                            ↓
+                        [观察到结果：北京 28°C] → [LLM 思考：温度信息够了]
+                                                   → [生成最终回答]</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>与传统链式调用的区别</strong>：链式调用是固定流程（A→B→C）；ReAct 是<strong>动态循环</strong>——Agent 自主决定调不调工具、调哪个、调几次。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q102：Plan-and-Execute vs ReAct，什么时候用哪个？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>维度</th><th>ReAct</th><th>Plan-and-Execute</th></tr></thead><tbody><tr><td>流程</td><td>边想边做（一步一步）</td><td>先规划全局，再逐步执行</td></tr><tr><td>适合</td><td>简单任务（1-3 步）</td><td>复杂任务（5+ 步）</td></tr><tr><td>成本</td><td>低（按需思考）</td><td>高（规划本身消耗 Token）</td></tr><tr><td>可靠性</td><td>中（容易走偏）</td><td>高（有全局视角）</td></tr><tr><td>灵活性</td><td>高（随时调整）</td><td>中（修改计划需重新规划）</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>面试最佳答案</strong>：简单任务（查天气、算数）用 ReAct；复杂任务（写研报、做数据分析）用 Plan-and-Execute；最高级是两者结合——先 Plan 再 Execute，Execute 过程中用 ReAct 处理每个步骤。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q103：LangGraph 中如何防止 Agent 死循环？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>五重防御</strong>：</p>
+
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>#</th><th>方法</th><th>实现</th></tr></thead><tbody><tr><td>1</td><td>迭代计数器</td><td class="bar-cell">
+                    <div class="bar-val">State 中 <code>iteration: int</code>，每轮 +1，&gt;5 强制停止</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+                </td></tr><tr><td>2</td><td>Token 预算</td><td class="bar-cell">
+                    <div class="bar-val">累计 Token &gt; 10000 → 停止</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+                </td></tr><tr><td>3</td><td>时间预算</td><td class="bar-cell">
+                    <div class="bar-val">运行时间 &gt; 60s → 停止</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+                </td></tr><tr><td>4</td><td>轨迹重复检测</td><td>检测 A→B→A→B 的循环模式</td></tr><tr><td>5</td><td>工具结果去重</td><td>同样的工具+参数+结果出现两次 → 停止</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q104：什么是 Reflexion？它为什么能提升 Agent 质量？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>原理</strong>：让 Agent 生成一版结果 → 另一个 Agent（或自己的另一个角色）评审 → 根据反馈修改 → 再审 → 直到通过。</p>
+
+
+<p><strong>效果</strong>：HumanEval 代码生成从 67% → 91%（+24%）。写作质量评分从 6.2 → 8.5（+37%）。</p>
+
+
+<p><strong>成本权衡</strong>：3 次迭代消耗 4-5 倍 Token，但质量提升 25-40%。对于高价值产出（报告、代码、邮件），完全值得。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q105：Supervisor 模式 vs Swarm 模式，怎么选？</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>维度</th><th>Supervisor</th><th>Swarm</th></tr></thead><tbody><tr><td>控制权</td><td>集中（Supervisor 调度）</td><td>分散（Agent 自主交接）</td></tr><tr><td>可预测性</td><td><strong>高</strong></td><td>低</td></tr><tr><td>适合</td><td>流程明确的任务</td><td>对话/客服</td></tr><tr><td>Token 开销</td><td>中（Supervisor 消耗 Token）</td><td>低</td></tr><tr><td>调试难度</td><td><strong>低</strong></td><td>高</td></tr><tr><td><strong>推荐</strong></td><td><strong>新手首选</strong></td><td>高级用户</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q106-Q110：Agent 架构深度</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q106</strong>：什么是 Agent 的&quot;工具选择幻觉&quot;？
+→ Agent 调用一个不存在的工具名，或给错参数。防御：① 工具名白名单校验 ② Pydantic Schema 参数验证 ③ 错误信息返回给 LLM 让它修正</p>
+
+
+<p><strong>Q107</strong>：如何设计 Agent 的错误恢复策略？
+→ 三级恢复：① 工具级重试（同一工具重试 3 次）② 策略级切换（换一个工具或方法）③ 降级回复（&quot;抱歉，我暂时无法获取该信息&quot;）</p>
+
+
+<p><strong>Q108</strong>：什么是&quot;Agent 的思维链泄露&quot;问题？
+→ Agent 的内部推理过程（如&quot;用户可能在试探我&quot;）被暴露在最终回复中。防御：在最终输出节点做过滤，只保留面向用户的回答。</p>
+
+
+<p><strong>Q109</strong>：Multi-Agent 中如何共享信息？
+→ 两种方式：① 通过共享 State（LangGraph 的 TypedDict）② 通过消息传递（Agent A 的输出作为 Agent B 的输入）。推荐用 State——更清晰、可追踪。</p>
+
+
+<p><strong>Q110</strong>：什么是 Agent 的&quot;规划粒度&quot;问题？
+→ Plan 太粗（&quot;写一个网站&quot;）→ 执行时不知道从哪下手。Plan 太细（&quot;在第3行写 import os&quot;）→ 规划本身消耗过多 Token 且容易错。最佳粒度：<strong>每步 Plan 对应一次 LLM 调用或一次工具调用</strong>。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q111-Q120：Swarm 与多 Agent 协作</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q111</strong>：OpenAI 的 Swarm 框架和 LangGraph 的多 Agent 有什么区别？
+→ OpenAI Swarm 是轻量级的 Agent 交接框架（教学用途），无状态持久化，无图可视化。LangGraph 是生产级有状态图编排框架，支持 Checkpointer、Human-in-the-Loop、时间旅行。<strong>生产环境选 LangGraph</strong>。</p>
+
+
+<p><strong>Q112</strong>：Handoff 交接机制怎么实现？
+→ Agent A 在输出中返回特殊指令 <code>{&quot;handoff_to&quot;: &quot;agent_b&quot;, &quot;reason&quot;: &quot;需要技术专家&quot;}</code>，路由节点解析后将控制权切换到 Agent B。关键：交接时要把上下文（用户原始问题+A 的分析结果）一起传递。</p>
+
+
+<p><strong>Q113</strong>：如何防止多 Agent 之间的&quot;踢皮球&quot;？
+→ ① 记录交接历史（<code>handoff_log</code>） ② 同一对 Agent 之间交接不超过 2 次 ③ 总交接次数上限 5 次 ④ 超过上限由 Supervisor 兜底回答。</p>
+
+
+<p><strong>Q114</strong>：Multi-Agent 的调试技巧？
+→ ① 开启 LangSmith 追踪，看每个 Agent 的完整思考过程 ② 用 LangGraph Studio 可视化图结构 ③ 先把每个 Agent 单独测通，再组合 ④ 减少 Agent 数量（2-3 个就够了，不要过度拆分）。</p>
+
+
+<p><strong>Q115</strong>：CrewAI 和 LangGraph 的区别？
+→ CrewAI：更高层抽象，用&quot;角色+目标+任务&quot;定义 Agent，上手快但灵活性差。LangGraph：底层图编排，灵活性极高但学习曲线陡。<strong>快速原型选 CrewAI，生产系统选 LangGraph</strong>。</p>
+
+
+<p><strong>Q116</strong>：什么是 Agent 的&quot;能力边界意识&quot;？
+→ Agent 应该知道自己能做什么、不能做什么。实现：在 System Prompt 中明确列出&quot;我可以做：...；我不能做：...&quot;。如果用户的请求超出能力范围，应该坦诚告知。</p>
+
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q117</strong>：如何评估 Agent 系统的质量？
+→ 三维度评估：① 任务完成率（正确完成的任务/总任务数）② 平均步骤数（完成任务需要多少轮交互）③ 用户满意度（主观评分）。对标 benchmark：GAIA、AgentBench、WebArena。</p>
+
+
+<p><strong>Q118</strong>：什么是 Agent 的&quot;规划修正&quot;（Replanning）？
+→ 执行过程中发现原计划不可行（如某个 API 挂了），自动调整计划的能力。实现：Plan-and-Execute 中的 Execute 失败后，触发 Replanner 节点，更新计划再继续。</p>
+
+
+<p><strong>Q119</strong>：人机交互（HITL）在 Agent 中怎么实现？
+→ LangGraph 的 <code>interrupt_before=[&quot;dangerous_tool&quot;]</code>——在危险工具执行前暂停，等待人工确认（approve/reject）。确认后继续执行或终止。适合金融交易、数据删除等高风险操作。</p>
+
+
+<p><strong>Q120</strong>：Agent 的&quot;自我进化&quot;是什么意思？能做到吗？
+→ 理论上 Agent 可以根据历史表现优化自己的 Prompt 和策略（如 DSPy 自动优化 Prompt）。但 2026 年的实践中，大部分&quot;进化&quot;仍然是工程师手动调整。真正的自我进化是 AI 研究的前沿方向。</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">Q121-Q130 快速过</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<p><strong>Q121</strong>：什么是 Tree of Thoughts（ToT）？→ 让模型在解决问题时探索多条推理路径，而非只走一条 CoT。像下棋一样&quot;前瞻多步&quot;，回溯评估后选最优路径。</p>
+
+
+<p><strong>Q122</strong>：Agent 框架 AutoGPT 为什么失败了？→ 过度自主、缺乏约束，容易陷入无限循环。教训：Agent 需要明确的终止条件和人类监督。</p>
+
+
+<p><strong>Q123</strong>：什么是 LLM Compiler？→ 自动分析任务的依赖关系，将可并行的工具调用并发执行（类似编译器的指令并行化）。</p>
+
+
+<p><strong>Q124</strong>：Agent 的&quot;成本可控性&quot;怎么设计？→ 设置每次任务的 Token 预算上限，超过则降级或终止。</p>
+
+
+<p><strong>Q125</strong>：什么是 Agent-as-a-Service？→ 将 Agent 封装为 API 服务，按调用次数/Token 收费。类似 SaaS 但提供的是智能体能力。</p>
+
+
+<p><strong>Q126</strong>：如何做 Agent 的压力测试？→ 用 Locust/k6 模拟并发请求，监测延迟/错误率/Token消耗。关注 P95 延迟和死循环率。</p>
+
+
+<p><strong>Q127</strong>：什么是&quot;Cognitive Architecture&quot;？→ 参考人类认知科学设计 Agent 的思考框架：感知→思考→决策→执行→反思。</p>
+
+
+<p><strong>Q128</strong>：Agent 的长任务如何保证可靠性？→ Checkpointer 持久化 + 断点续传 + 定期保存中间结果。</p>
+
+
+<p><strong>Q129</strong>：什么是 Agent Protocol？→ Agent Protocol 是一套标准化 API 规范，定义了创建/执行/查询 Agent 任务的 REST API。让不同框架的 Agent 可以互操作。</p>
+
+
+<p><strong>Q130</strong>：未来 Agent 的发展方向？→ ① 更强的规划能力 ② 多模态（视觉+语音+操控） ③ 自我优化 ④ 标准化协议 ⑤ 边缘部署</p>
+
+
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">本章小结</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>核心考点</th><th>高频关键词</th></tr></thead><tbody><tr><td>Agent 架构</td><td>ReAct, Plan-and-Execute, Reflexion</td></tr><tr><td>多 Agent</td><td>Supervisor, Swarm, Handoff, CrewAI</td></tr><tr><td>防死循环</td><td>迭代计数器, 轨迹检测, Token 预算</td></tr><tr><td>人机交互</td><td>HITL, interrupt_before, 审批节点</td></tr><tr><td>评估</td><td>GAIA, AgentBench, 任务完成率</td></tr></tbody></table></div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+</section>
+<section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <div class="chapter-badge">Chapter</div>
+<h2 class="section-h2">延伸：Agent 面试万能答题框架</h2>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <h3 class="section-h3">回答 Agent 相关问题的 STAR 框架</h3>
+
+<div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot" style="background:#ff5f56"></span>
+                    <span class="mac-dot" style="background:#ffbd2e"></span>
+                    <span class="mac-dot" style="background:#27c93f"></span>
+                    <span class="mac-lang">code</span>
+                </div>
+                <pre><code class="language-plaintext">S（Situation）：描述场景/需求
+  &quot;我们需要构建一个能自动处理客户退款的智能客服 Agent&quot;
+
+T（Task）：你的任务
+  &quot;我负责设计 Agent 架构和工具链&quot;
+
+A（Action）：你做了什么（重点）
+  &quot;我采用了 LangGraph 的 Supervisor 模式...
+   设计了三个专业 Agent（分类/处理/审核）...
+   使用 Checkpointer 做状态持久化...
+   加入了 Human-in-the-Loop 审批节点...&quot;
+
+R（Result）：结果
+  &quot;自动化率从 30% 提升到 85%，客户满意度提升 20%，
+   人工客服工作量减少 60%&quot;</code></pre>
+            </div>
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    
+                </div>
+            </section>
+  <section class="content-slide">
+                <div class="slide-content-wrapper">
+                    <h3 class="section-h3">Agent 面试高频考点矩阵</h3>
+
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>考点</th><th>初级岗位</th><th>中级岗位</th><th>高级岗位</th></tr></thead><tbody><tr><td>ReAct 原理</td><td>必考</td><td>必考</td><td>必考</td></tr><tr><td>Plan-and-Execute</td><td>了解</td><td>必考</td><td>必考</td></tr><tr><td>多 Agent 协作</td><td>了解</td><td>必考</td><td>深入</td></tr><tr><td>Reflexion</td><td>-</td><td>了解</td><td>必考</td></tr><tr><td>LangGraph</td><td>了解</td><td>必考</td><td>深入实战</td></tr><tr><td>防死循环</td><td>了解</td><td>必考</td><td>深入</td></tr><tr><td>HITL</td><td>-</td><td>了解</td><td>必考</td></tr><tr><td>生产部署</td><td>-</td><td>了解</td><td>深入实战</td></tr><tr><td>评估体系</td><td>-</td><td>-</td><td>必考</td></tr></tbody></table></div>
+                </div>
+            </section>
+</section>
+
+        <section class="title-slide">
+            <h1 class="main-title" style="color: #2563eb">THANKS</h1>
+            <div class="main-subtitle">第五章：Agent 架构、Swarm 协作与反思机制篇（Q101-Q130） · 完</div>
+        </section>
+    
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/zoom/zoom.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, center: false, controls: true, progress: true,
+            transition: 'slide', backgroundTransition: 'fade', slideNumber: 'c/t',
+            width: 1280, height: 720, margin: 0.08,
+            plugins: [ RevealHighlight, RevealZoom ]
+        });
+        
+    </script>
+</body>
+</html>

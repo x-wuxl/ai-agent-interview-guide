@@ -1,0 +1,109 @@
+---
+title: A2A 和 MCP 有什么区别？如何设计 A2A + MCP 混合架构？
+slug: a2a-vs-mcp-hybrid-architecture
+category: Agent
+subcategory: 协议架构
+tags:
+  - A2A协议
+  - MCP
+  - Agent协作
+  - 企业级架构
+difficulty: 高级
+variants:
+  - 为什么说 A2A 和 MCP 不是竞争关系？
+  - A2A 协议的核心组件有哪些？
+  - Agent 发现和任务委托流程是什么？
+key_points:
+  - MCP 解决 Agent 到工具的标准化调用问题。
+  - A2A 解决 Agent 到 Agent 的发现、通信和任务委托问题。
+  - 混合架构常见于多 Agent 系统：A2A 负责任务协作，MCP 负责工具接入。
+status: published
+date: 2026-06-21
+updated: 2026-07-05
+source:
+  - cleaned_data/Agent_智能体架构
+  - raw_data/14
+related:
+  - multi-agent-collaboration-design
+  - enterprise-agent-security-controls
+roadmap: agent-foundation
+draft: false
+---
+
+## 面试速答
+
+::: tip 面试速答
+MCP 是 Agent 的“双手”，解决 Agent 调工具的问题；A2A 是 Agent 的“语言”，解决 Agent 之间发现、通信和委托的问题。[源]
+:::
+
+两者不是竞争关系。一个多 Agent 系统可以用 A2A 做任务分发和协作通信，同时让每个 Agent 通过 MCP 调用自己的工具集合。[源]
+
+## 核心考点
+
+- MCP：Agent-to-Tool，标准化工具调用和上下文接入。[源]
+- A2A：Agent-to-Agent，多 Agent 协作通信和任务委托。[源]
+- A2A 组件：Client、Registry/Directory、Gateway/Router。[源]
+- 混合模式：编排器-工作器、流水线模型、对等协作模型。[源]
+- 生产部署：注册表、MCP 网关和审计、可观测性、熔断降级。[源]
+
+## 原理解析
+
+MCP 关注的是“一个 Agent 如何稳定接入外部工具和上下文”。它把工具能力封装成标准协议，让模型客户端不用为每个工具单独做一套适配。[源]
+
+A2A 关注的是“多个 Agent 如何互相发现、委托和协作”。当系统里有研究 Agent、代码 Agent、审核 Agent、执行 Agent 时，需要一个能力目录和路由机制，把任务发给合适的 Agent。[源]
+
+混合架构可以这样理解：A2A 决定“找谁干”，MCP 决定“怎么调用工具干”。[推理]
+
+## 工程实践
+
+一个企业级混合架构可以分四层：[推理]
+
+1. Registry：登记 Agent 能力、权限、成本和健康状态。
+2. A2A Gateway：做任务路由、鉴权、限流和熔断。
+3. Agent Worker：具体执行任务，维护自身状态和策略。
+4. MCP Gateway：统一接入工具、记录审计和做权限控制。
+
+关键不是协议名，而是边界清楚：Agent 间通信不能绕过权限，工具调用不能绕过审计。[推理]
+
+## 示例代码
+
+```text
+User Task
+  -> A2A Gateway
+  -> Registry selects Research Agent
+  -> Research Agent calls Search MCP Server
+  -> Registry selects Reviewer Agent
+  -> Reviewer returns approval
+  -> Coordinator returns final answer
+```
+
+## 面试表达话术
+
+简答版：MCP 是 Agent 调工具，A2A 是 Agent 之间协作。它们不是竞争关系，可以组合使用。[源]
+
+详答版：MCP 解决工具标准化接入，比如搜索、数据库、文件系统。A2A 解决多 Agent 之间的发现、路由和任务委托，比如 Coordinator 找 Researcher 或 Reviewer。企业架构里通常是 A2A 管协作，MCP 管工具。[源]
+
+加分版：我会把混合架构重点放在治理：Registry 管能力目录，Gateway 管路由和权限，MCP 网关管工具审计，可观测性串起完整链路，熔断降级避免单个 Agent 或工具拖垮全局。[源][推理]
+
+## 常见追问
+
+**追问 1：A2A 和 MCP 为什么不是竞争关系？**
+
+因为它们解决的对象不同。A2A 面向 Agent 间协作，MCP 面向 Agent 到工具的调用。[源]
+
+**追问 2：混合架构最大风险是什么？**
+
+最大风险是调用链变长后不可观测、权限边界变散、故障传播变快。因此必须有 trace、权限网关和熔断降级。[源][推理]
+
+## 延伸阅读
+
+- 建议继续阅读：`multi-agent-collaboration-design`，理解为什么需要 Agent 间协作。
+- 建议继续阅读：`agent-observability-metrics`，理解混合架构为什么必须可观测。
+
+### 事实清单 / 规格表
+
+| 陈述 | 来源 | 核验状态 |
+| --- | --- | --- |
+| MCP 是 Agent-to-Tool，A2A 是 Agent-to-Agent | [源] cleaned_data/Agent_智能体架构 | 已抽检 |
+| A2A 组件包括 Client、Registry/Directory、Gateway/Router | [源] cleaned_data/Agent_智能体架构 | 已抽检 |
+| 混合架构生产部署需要注册表、MCP 网关、可观测性、熔断降级 | [源] cleaned_data/Agent_智能体架构 | 已抽检 |
