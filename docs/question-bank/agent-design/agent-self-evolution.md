@@ -111,4 +111,4 @@ def evolve_from_trace(trace):
 
 **相关题目：**
 - [agent-observability-metrics](/question-bank/agent-design/agent-observability-metrics)
-- [agent-memory-design](/question-bank/agent-design/agent-memory-design)
+- [agent-memory-design](/question-bank/memory/agent-memory-design)

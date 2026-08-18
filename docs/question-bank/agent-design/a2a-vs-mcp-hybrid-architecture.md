@@ -106,5 +106,5 @@ User Task
 - [Agent2Agent 协议（A2A）](https://a2a-protocol.org/)
 
 **相关题目：**
-- [multi-agent-collaboration-design](/question-bank/agent-design/multi-agent-collaboration-design)
+- [multi-agent-collaboration-design](/question-bank/multi-agent/multi-agent-collaboration-design)
 - [function-calling-principles](/question-bank/agent-design/function-calling-principles)

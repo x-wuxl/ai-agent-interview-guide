@@ -1,0 +1,1108 @@
+{
+  "generated": "2026-08-18",
+  "count": 66,
+  "questions": [
+    {
+      "slug": "a2a-vs-mcp-hybrid-architecture",
+      "title": "A2A 和 MCP 有什么区别？如何设计 A2A + MCP 混合架构？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "高级",
+      "description": "A2A 和 MCP 有什么区别？如何设计 A2A + MCP 混合架构？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "A2A协议",
+        "MCP",
+        "Agent协作",
+        "企业级架构"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/a2a-vs-mcp-hybrid-architecture",
+      "file": "docs/question-bank/agent-design/a2a-vs-mcp-hybrid-architecture.md"
+    },
+    {
+      "slug": "agent-loop-prevention",
+      "title": "如何防止 Agent 进入死循环？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "中级",
+      "description": "如何防止 Agent 进入死循环？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "死循环防护",
+        "迭代限制",
+        "鲁棒性"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/agent-loop-prevention",
+      "file": "docs/question-bank/agent-design/agent-loop-prevention.md"
+    },
+    {
+      "slug": "agent-maturity-l1-l5",
+      "title": "Agent 成熟度模型 L1-L5 是什么？如何判断一个 Agent 属于哪个级别？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "中级",
+      "description": "Agent 成熟度模型 L1-L5 是什么？如何判断一个 Agent 属于哪个级别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Agent成熟度",
+        "L1-L5",
+        "企业落地",
+        "能力分级"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/agent-maturity-l1-l5",
+      "file": "docs/question-bank/agent-design/agent-maturity-l1-l5.md"
+    },
+    {
+      "slug": "agent-observability-metrics",
+      "title": "如何建立 Agent 的可观测性体系？有哪些核心指标？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "高级",
+      "description": "如何建立 Agent 的可观测性体系？有哪些核心指标？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "可观测性",
+        "监控",
+        "LangSmith",
+        "OpenTelemetry",
+        "Tracing"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/agent-observability-metrics",
+      "file": "docs/question-bank/agent-design/agent-observability-metrics.md"
+    },
+    {
+      "slug": "agent-self-evolution",
+      "title": "Agent 如何实现自进化（Self-Evolution）？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "高级",
+      "description": "Agent 如何实现自进化（Self-Evolution）？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Agent自进化",
+        "Self-Evolution",
+        "Tracing",
+        "Skills"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/agent-self-evolution",
+      "file": "docs/question-bank/agent-design/agent-self-evolution.md"
+    },
+    {
+      "slug": "ai-agent-core-components",
+      "title": "什么是 AI Agent？核心组件是什么？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "初级",
+      "description": "什么是 AI Agent？核心组件是什么？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "AI Agent",
+        "核心组件",
+        "基础概念"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/ai-agent-core-components",
+      "file": "docs/question-bank/agent-design/ai-agent-core-components.md"
+    },
+    {
+      "slug": "copilot-vs-agent-planning-reflection",
+      "title": "Copilot 和 Agent 的核心区别是什么？为什么 Agent 需要规划和反思？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "高级",
+      "description": "Copilot 和 Agent 的核心区别是什么？为什么 Agent 需要规划和反思？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Copilot",
+        "Agent",
+        "Planning",
+        "Reflection",
+        "Reflexion"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/copilot-vs-agent-planning-reflection",
+      "file": "docs/question-bank/agent-design/copilot-vs-agent-planning-reflection.md"
+    },
+    {
+      "slug": "enterprise-agent-platform",
+      "title": "如何设计一个企业级 Agent 平台？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "高级",
+      "description": "如何设计一个企业级 Agent 平台？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "企业级Agent",
+        "平台架构",
+        "智能路由",
+        "可观测性"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/enterprise-agent-platform",
+      "file": "docs/question-bank/agent-design/enterprise-agent-platform.md"
+    },
+    {
+      "slug": "enterprise-agent-security-controls",
+      "title": "企业级 Agent 如何做安全与权限控制？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "高级",
+      "description": "企业级 Agent 如何做安全与权限控制？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Agent安全",
+        "Policy Engine",
+        "权限控制",
+        "审计"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/enterprise-agent-security-controls",
+      "file": "docs/question-bank/agent-design/enterprise-agent-security-controls.md"
+    },
+    {
+      "slug": "function-calling-principles",
+      "title": "Function Calling 的原理是什么？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "中级",
+      "description": "Function Calling 的原理是什么？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Function Calling",
+        "工具调用",
+        "结构化输出"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/function-calling-principles",
+      "file": "docs/question-bank/agent-design/function-calling-principles.md"
+    },
+    {
+      "slug": "plan-and-execute-vs-react",
+      "title": "Plan-and-Execute 和 ReAct 有什么区别？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "中级",
+      "description": "Plan-and-Execute 和 ReAct 有什么区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Plan-and-Execute",
+        "ReAct",
+        "规划执行解耦"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/plan-and-execute-vs-react",
+      "file": "docs/question-bank/agent-design/plan-and-execute-vs-react.md"
+    },
+    {
+      "slug": "react-limitations-rewoo",
+      "title": "ReAct 有哪些局限性？Plan-and-Execute 和 REWOO 是什么？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "高级",
+      "description": "ReAct 有哪些局限性？Plan-and-Execute 和 REWOO 是什么？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "ReAct",
+        "REWOO",
+        "Plan-and-Execute",
+        "规划优化"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/react-limitations-rewoo",
+      "file": "docs/question-bank/agent-design/react-limitations-rewoo.md"
+    },
+    {
+      "slug": "react-pattern-flow",
+      "title": "ReAct 模式是什么？完整流程是什么？",
+      "category": "agent-design",
+      "categoryName": "Agent 设计",
+      "difficulty": "中级",
+      "description": "ReAct 模式是什么？完整流程是什么？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "ReAct",
+        "推理行动循环",
+        "设计模式"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/agent-design/react-pattern-flow",
+      "file": "docs/question-bank/agent-design/react-pattern-flow.md"
+    },
+    {
+      "slug": "ai-cost-optimization",
+      "title": "AI 系统如何降低成本？有哪些优化方案？",
+      "category": "engineering",
+      "categoryName": "工程实践",
+      "difficulty": "中级",
+      "description": "AI 系统如何降低成本？有哪些优化方案？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "成本优化",
+        "模型路由",
+        "语义缓存",
+        "Token 压缩"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/engineering/ai-cost-optimization",
+      "file": "docs/question-bank/engineering/ai-cost-optimization.md"
+    },
+    {
+      "slug": "llm-inference-training-prefill-decode",
+      "title": "LLM 推理和训练有什么区别？Prefill 和 Decode 有什么区别？",
+      "category": "engineering",
+      "categoryName": "工程实践",
+      "difficulty": "高级",
+      "description": "LLM 推理和训练有什么区别？Prefill 和 Decode 有什么区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "推理优化",
+        "Prefill",
+        "Decode",
+        "KV Cache"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/engineering/llm-inference-training-prefill-decode",
+      "file": "docs/question-bank/engineering/llm-inference-training-prefill-decode.md"
+    },
+    {
+      "slug": "llm-reasoning-optimization",
+      "title": "LLM 推理优化有哪些关键技术？",
+      "category": "engineering",
+      "categoryName": "工程实践",
+      "difficulty": "高级",
+      "description": "LLM 推理优化有哪些关键技术？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "推理优化",
+        "vLLM",
+        "量化",
+        "KV Cache"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/engineering/llm-reasoning-optimization",
+      "file": "docs/question-bank/engineering/llm-reasoning-optimization.md"
+    },
+    {
+      "slug": "llm-streaming-sse-websocket",
+      "title": "如何实现 LLM 的流式输出？SSE 和 WebSocket 怎么选？",
+      "category": "engineering",
+      "categoryName": "工程实践",
+      "difficulty": "中级",
+      "description": "如何实现 LLM 的流式输出？SSE 和 WebSocket 怎么选？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "流式输出",
+        "SSE",
+        "WebSocket"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/engineering/llm-streaming-sse-websocket",
+      "file": "docs/question-bank/engineering/llm-streaming-sse-websocket.md"
+    },
+    {
+      "slug": "vector-index-hnsw-ivf",
+      "title": "向量数据库有哪些索引类型？HNSW 和 IVF 有什么区别？",
+      "category": "engineering",
+      "categoryName": "工程实践",
+      "difficulty": "高级",
+      "description": "向量数据库有哪些索引类型？HNSW 和 IVF 有什么区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "向量索引",
+        "HNSW",
+        "IVF",
+        "向量数据库"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/engineering/vector-index-hnsw-ivf",
+      "file": "docs/question-bank/engineering/vector-index-hnsw-ivf.md"
+    },
+    {
+      "slug": "vllm-sglang-tensorrt-llm",
+      "title": "vLLM、SGLang、TensorRT-LLM 三大推理框架各自定位是什么？",
+      "category": "engineering",
+      "categoryName": "工程实践",
+      "difficulty": "高级",
+      "description": "vLLM、SGLang、TensorRT-LLM 三大推理框架各自定位是什么？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "推理框架",
+        "vLLM",
+        "SGLang",
+        "TensorRT-LLM"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/engineering/vllm-sglang-tensorrt-llm",
+      "file": "docs/question-bank/engineering/vllm-sglang-tensorrt-llm.md"
+    },
+    {
+      "slug": "llm-output-evaluation-metrics",
+      "title": "如何评估 LLM 的输出质量？有哪些评估指标？",
+      "category": "evaluation",
+      "categoryName": "评估",
+      "difficulty": "中级",
+      "description": "如何评估 LLM 的输出质量？有哪些评估指标？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "LLM 评估",
+        "RAGAS",
+        "BLEU",
+        "ROUGE",
+        "BERTScore"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/evaluation/llm-output-evaluation-metrics",
+      "file": "docs/question-bank/evaluation/llm-output-evaluation-metrics.md"
+    },
+    {
+      "slug": "auto-cot",
+      "title": "什么是 Auto-CoT？如何减少人工示例？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "高级",
+      "description": "什么是 Auto-CoT？如何减少人工示例？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Auto-CoT",
+        "自动示例",
+        "聚类"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/auto-cot",
+      "file": "docs/question-bank/fundamentals/auto-cot.md"
+    },
+    {
+      "slug": "bert-vs-gpt",
+      "title": "BERT 和 GPT 有什么区别？各自适合什么任务？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "中级",
+      "description": "BERT 和 GPT 有什么区别？各自适合什么任务？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "BERT",
+        "GPT",
+        "预训练模型",
+        "Decoder-only"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/bert-vs-gpt",
+      "file": "docs/question-bank/fundamentals/bert-vs-gpt.md"
+    },
+    {
+      "slug": "bpe-vs-sentencepiece-tokenization",
+      "title": "BPE 和 SentencePiece 分词算法有什么区别？为什么主流 LLM 用 SentencePiece？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "高级",
+      "description": "BPE 和 SentencePiece 分词算法有什么区别？为什么主流 LLM 用 SentencePiece？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Tokenization",
+        "BPE",
+        "SentencePiece",
+        "分词算法"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/bpe-vs-sentencepiece-tokenization",
+      "file": "docs/question-bank/fundamentals/bpe-vs-sentencepiece-tokenization.md"
+    },
+    {
+      "slug": "catastrophic-forgetting-lora",
+      "title": "什么是灾难性遗忘（Catastrophic Forgetting）？如何解决？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "中级",
+      "description": "什么是灾难性遗忘（Catastrophic Forgetting）？如何解决？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "灾难性遗忘",
+        "Catastrophic Forgetting",
+        "LoRA"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/catastrophic-forgetting-lora",
+      "file": "docs/question-bank/fundamentals/catastrophic-forgetting-lora.md"
+    },
+    {
+      "slug": "chain-of-thought-cot",
+      "title": "什么是 Chain of Thought（CoT）？如何提升推理能力？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "中级",
+      "description": "什么是 Chain of Thought（CoT）？如何提升推理能力？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "CoT",
+        "Chain of Thought",
+        "推理"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/chain-of-thought-cot",
+      "file": "docs/question-bank/fundamentals/chain-of-thought-cot.md"
+    },
+    {
+      "slug": "context-engineering",
+      "title": "什么是 Context Engineering（上下文工程）？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "高级",
+      "description": "什么是 Context Engineering（上下文工程）？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Context Engineering",
+        "上下文工程",
+        "信息编排"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/context-engineering",
+      "file": "docs/question-bank/fundamentals/context-engineering.md"
+    },
+    {
+      "slug": "context-window-overflow",
+      "title": "什么是上下文窗口（Context Window）？超出限制怎么办？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "中级",
+      "description": "什么是上下文窗口（Context Window）？超出限制怎么办？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "上下文窗口",
+        "Context Window",
+        "长文本处理"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/context-window-overflow",
+      "file": "docs/question-bank/fundamentals/context-window-overflow.md"
+    },
+    {
+      "slug": "emergent-abilities",
+      "title": "什么是涌现能力（Emergent Abilities）？其核心特征是什么？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "中级",
+      "description": "什么是涌现能力（Emergent Abilities）？其核心特征是什么？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "涌现能力",
+        "Emergent Abilities",
+        "规模效应"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/emergent-abilities",
+      "file": "docs/question-bank/fundamentals/emergent-abilities.md"
+    },
+    {
+      "slug": "few-shot-prompt-design",
+      "title": "Few-shot Learning 是什么？好 Prompt 有哪些要素？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "初级",
+      "description": "Few-shot Learning 是什么？好 Prompt 有哪些要素？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Few-shot",
+        "示例学习",
+        "Prompt 设计"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/few-shot-prompt-design",
+      "file": "docs/question-bank/fundamentals/few-shot-prompt-design.md"
+    },
+    {
+      "slug": "full-finetune-vs-peft",
+      "title": "全量微调 vs 参数高效微调（PEFT）有什么区别？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "中级",
+      "description": "全量微调 vs 参数高效微调（PEFT）有什么区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "微调",
+        "Fine-tuning",
+        "LoRA",
+        "PEFT"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/full-finetune-vs-peft",
+      "file": "docs/question-bank/fundamentals/full-finetune-vs-peft.md"
+    },
+    {
+      "slug": "llm-hallucination-types-mitigation",
+      "title": "LLM 的幻觉（Hallucination）有哪些类型？如何缓解？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "中级",
+      "description": "LLM 的幻觉（Hallucination）有哪些类型？如何缓解？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "幻觉",
+        "Hallucination",
+        "RAG"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/llm-hallucination-types-mitigation",
+      "file": "docs/question-bank/fundamentals/llm-hallucination-types-mitigation.md"
+    },
+    {
+      "slug": "lost-in-the-middle",
+      "title": "什么是 “Lost in the Middle” 问题？如何解决？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "高级",
+      "description": "什么是 “Lost in the Middle” 问题？如何解决？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Lost in the Middle",
+        "长文档处理",
+        "上下文注意力"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/lost-in-the-middle",
+      "file": "docs/question-bank/fundamentals/lost-in-the-middle.md"
+    },
+    {
+      "slug": "multimodal-input-processing",
+      "title": "如何处理多模态输入（图片 + 文字）？有哪些应用场景？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "中级",
+      "description": "如何处理多模态输入（图片 + 文字）？有哪些应用场景？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "多模态",
+        "GPT-4V",
+        "图片理解"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/multimodal-input-processing",
+      "file": "docs/question-bank/fundamentals/multimodal-input-processing.md"
+    },
+    {
+      "slug": "multimodal-learning-clip-blip",
+      "title": "什么是多模态学习？CLIP 和 BLIP 分别是什么？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "高级",
+      "description": "什么是多模态学习？CLIP 和 BLIP 分别是什么？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "多模态",
+        "CLIP",
+        "BLIP",
+        "VLM"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/multimodal-learning-clip-blip",
+      "file": "docs/question-bank/fundamentals/multimodal-learning-clip-blip.md"
+    },
+    {
+      "slug": "rlhf-vs-dpo",
+      "title": "RLHF 和 DPO 分别是什么？有什么区别？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "高级",
+      "description": "RLHF 和 DPO 分别是什么？有什么区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "RLHF",
+        "DPO",
+        "对齐",
+        "人类反馈"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/rlhf-vs-dpo",
+      "file": "docs/question-bank/fundamentals/rlhf-vs-dpo.md"
+    },
+    {
+      "slug": "sampling-parameters-top-p-top-k",
+      "title": "Temperature、Top-P、Top-K 分别是什么？不同场景如何调参？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "初级",
+      "description": "Temperature、Top-P、Top-K 分别是什么？不同场景如何调参？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "采样参数",
+        "Temperature",
+        "Top-P",
+        "Top-K"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/sampling-parameters-top-p-top-k",
+      "file": "docs/question-bank/fundamentals/sampling-parameters-top-p-top-k.md"
+    },
+    {
+      "slug": "self-consistency-reasoning",
+      "title": "什么是 Self-Consistency？如何提升推理准确率？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "高级",
+      "description": "什么是 Self-Consistency？如何提升推理准确率？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Self-Consistency",
+        "多次推理",
+        "投票"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/self-consistency-reasoning",
+      "file": "docs/question-bank/fundamentals/self-consistency-reasoning.md"
+    },
+    {
+      "slug": "structured-output-json-mode",
+      "title": "如何让 LLM 稳定输出结构化 JSON？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "中级",
+      "description": "如何让 LLM 稳定输出结构化 JSON？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "结构化输出",
+        "JSON Mode",
+        "Schema",
+        "Pydantic"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/structured-output-json-mode",
+      "file": "docs/question-bank/fundamentals/structured-output-json-mode.md"
+    },
+    {
+      "slug": "token-basics",
+      "title": "Token 是什么？中文和英文的换算关系有何不同？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "初级",
+      "description": "Token 是什么？中文和英文的换算关系有何不同？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Token",
+        "分词",
+        "上下文窗口"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/token-basics",
+      "file": "docs/question-bank/fundamentals/token-basics.md"
+    },
+    {
+      "slug": "transformer-intro-self-attention",
+      "title": "什么是 Transformer？为什么要引入 Transformer？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "高级",
+      "description": "什么是 Transformer？为什么要引入 Transformer？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Transformer",
+        "Self-Attention",
+        "多头注意力",
+        "位置编码"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/transformer-intro-self-attention",
+      "file": "docs/question-bank/fundamentals/transformer-intro-self-attention.md"
+    },
+    {
+      "slug": "tree-of-thoughts-vs-cot",
+      "title": "什么是 Tree of Thoughts（ToT）？与 CoT 有什么区别？",
+      "category": "fundamentals",
+      "categoryName": "LLM 基础",
+      "difficulty": "高级",
+      "description": "什么是 Tree of Thoughts（ToT）？与 CoT 有什么区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Tree of Thoughts",
+        "CoT",
+        "树形探索",
+        "回溯"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/fundamentals/tree-of-thoughts-vs-cot",
+      "file": "docs/question-bank/fundamentals/tree-of-thoughts-vs-cot.md"
+    },
+    {
+      "slug": "agent-memory-design",
+      "title": "Agent 的 Memory 怎么设计？",
+      "category": "memory",
+      "categoryName": "记忆",
+      "difficulty": "中级",
+      "description": "Agent 的 Memory 怎么设计？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Agent记忆",
+        "Memory",
+        "短期记忆",
+        "长期记忆"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/memory/agent-memory-design",
+      "file": "docs/question-bank/memory/agent-memory-design.md"
+    },
+    {
+      "slug": "multi-agent-collaboration-design",
+      "title": "多 Agent 协作怎么设计？有哪些主流框架？",
+      "category": "multi-agent",
+      "categoryName": "多 Agent",
+      "difficulty": "高级",
+      "description": "多 Agent 协作怎么设计？有哪些主流框架？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "多Agent",
+        "Multi-Agent",
+        "协作架构",
+        "AutoGen",
+        "CrewAI"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/multi-agent/multi-agent-collaboration-design",
+      "file": "docs/question-bank/multi-agent/multi-agent-collaboration-design.md"
+    },
+    {
+      "slug": "agentic-rag",
+      "title": "什么是 Agentic RAG？它和普通 RAG 有什么区别？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "高级",
+      "description": "什么是 Agentic RAG？它和普通 RAG 有什么区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Agentic RAG",
+        "多跳检索",
+        "检索策略",
+        "Agent"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/agentic-rag",
+      "file": "docs/question-bank/rag/agentic-rag.md"
+    },
+    {
+      "slug": "chunk-size-strategy",
+      "title": "如何选择 Chunk 大小？有什么影响？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "中级",
+      "description": "如何选择 Chunk 大小？有什么影响？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Chunking",
+        "文档切分",
+        "分块策略"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/chunk-size-strategy",
+      "file": "docs/question-bank/rag/chunk-size-strategy.md"
+    },
+    {
+      "slug": "context-compression",
+      "title": "什么是上下文压缩？如何减少 RAG 的无效 Token？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "高级",
+      "description": "什么是上下文压缩？如何减少 RAG 的无效 Token？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "上下文压缩",
+        "Token优化",
+        "LLMLingua",
+        "Lost in the Middle"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/context-compression",
+      "file": "docs/question-bank/rag/context-compression.md"
+    },
+    {
+      "slug": "embedding-model-selection",
+      "title": "Embedding 模型如何选型？有哪些主流选择？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "中级",
+      "description": "Embedding 模型如何选型？有哪些主流选择？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Embedding",
+        "向量化",
+        "模型选型",
+        "BGE"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/embedding-model-selection",
+      "file": "docs/question-bank/rag/embedding-model-selection.md"
+    },
+    {
+      "slug": "graphrag",
+      "title": "GraphRAG 是什么？与普通向量 RAG 的核心区别？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "高级",
+      "description": "GraphRAG 是什么？与普通向量 RAG 的核心区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "GraphRAG",
+        "知识图谱",
+        "多跳推理"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/graphrag",
+      "file": "docs/question-bank/rag/graphrag.md"
+    },
+    {
+      "slug": "hybrid-search-rerank",
+      "title": "什么是混合检索和 Rerank？为什么 RAG 需要召回后重排序？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "中级",
+      "description": "什么是混合检索和 Rerank？为什么 RAG 需要召回后重排序？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "混合检索",
+        "BM25",
+        "Rerank",
+        "重排序",
+        "RRF融合"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/hybrid-search-rerank",
+      "file": "docs/question-bank/rag/hybrid-search-rerank.md"
+    },
+    {
+      "slug": "query-rewriting-hyde",
+      "title": "什么是 Query 改写？HyDE 和多查询生成如何提升检索？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "高级",
+      "description": "什么是 Query 改写？HyDE 和多查询生成如何提升检索？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Query改写",
+        "HyDE",
+        "查询扩展",
+        "多查询生成"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/query-rewriting-hyde",
+      "file": "docs/question-bank/rag/query-rewriting-hyde.md"
+    },
+    {
+      "slug": "rag-basics",
+      "title": "什么是 RAG？为什么需要 RAG？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "初级",
+      "description": "什么是 RAG？为什么需要 RAG？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "RAG",
+        "检索增强生成",
+        "基础概念"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/rag-basics",
+      "file": "docs/question-bank/rag/rag-basics.md"
+    },
+    {
+      "slug": "rag-evaluation-ragas",
+      "title": "如何评估 RAG 系统？RAGAS 的核心指标有哪些？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "高级",
+      "description": "如何评估 RAG 系统？RAGAS 的核心指标有哪些？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "RAG评估",
+        "RAGAS",
+        "Faithfulness",
+        "Context Precision"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/rag-evaluation-ragas",
+      "file": "docs/question-bank/rag/rag-evaluation-ragas.md"
+    },
+    {
+      "slug": "rag-fusion",
+      "title": "什么是 RAG-Fusion？它和 Multi-Query 检索有什么区别？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "高级",
+      "description": "什么是 RAG-Fusion？它和 Multi-Query 检索有什么区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "RAG-Fusion",
+        "Multi-Query",
+        "RRF",
+        "查询改写"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/rag-fusion",
+      "file": "docs/question-bank/rag/rag-fusion.md"
+    },
+    {
+      "slug": "rag-pipeline",
+      "title": "RAG 的完整流程是什么？包含哪些核心步骤？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "初级",
+      "description": "RAG 的完整流程是什么？包含哪些核心步骤？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "RAG流程",
+        "索引流水线",
+        "查询流水线"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/rag-pipeline",
+      "file": "docs/question-bank/rag/rag-pipeline.md"
+    },
+    {
+      "slug": "rag-troubleshooting-hallucination",
+      "title": "RAG 效果差如何排查？如何降低幻觉？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "高级",
+      "description": "RAG 效果差如何排查？如何降低幻觉？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "RAG排查",
+        "幻觉治理",
+        "召回",
+        "Rerank"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/rag-troubleshooting-hallucination",
+      "file": "docs/question-bank/rag/rag-troubleshooting-hallucination.md"
+    },
+    {
+      "slug": "semantic-cache",
+      "title": "什么是语义缓存？RAG 系统如何用它降低成本和延迟？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "中级",
+      "description": "什么是语义缓存？RAG 系统如何用它降低成本和延迟？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "语义缓存",
+        "成本优化",
+        "向量检索",
+        "缓存失效"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/semantic-cache",
+      "file": "docs/question-bank/rag/semantic-cache.md"
+    },
+    {
+      "slug": "semantic-chunking",
+      "title": "什么是 Semantic Chunking（语义分块）？与固定长度分块有什么区别？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "高级",
+      "description": "什么是 Semantic Chunking（语义分块）？与固定长度分块有什么区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Semantic Chunking",
+        "语义分块",
+        "Context Cliff",
+        "Late Chunking"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/semantic-chunking",
+      "file": "docs/question-bank/rag/semantic-chunking.md"
+    },
+    {
+      "slug": "vector-database-for-rag",
+      "title": "为什么 RAG 要用向量数据库？和传统数据库有什么区别？",
+      "category": "rag",
+      "categoryName": "RAG",
+      "difficulty": "中级",
+      "description": "为什么 RAG 要用向量数据库？和传统数据库有什么区别？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "向量数据库",
+        "选型",
+        "ANN索引"
+      ],
+      "updated": "2026-07-05",
+      "url": "/question-bank/rag/vector-database-for-rag",
+      "file": "docs/question-bank/rag/vector-database-for-rag.md"
+    },
+    {
+      "slug": "ai-content-safety-pii",
+      "title": "如何防止 AI 应用生成有害内容？如何处理用户隐私数据？",
+      "category": "security",
+      "categoryName": "安全",
+      "difficulty": "中级",
+      "description": "如何防止 AI 应用生成有害内容？如何处理用户隐私数据？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "内容安全",
+        "PII",
+        "隐私保护",
+        "AI 安全"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/security/ai-content-safety-pii",
+      "file": "docs/question-bank/security/ai-content-safety-pii.md"
+    },
+    {
+      "slug": "prompt-leakage-prevention",
+      "title": "如何防止 Prompt Leakage（提示词泄露）？",
+      "category": "security",
+      "categoryName": "安全",
+      "difficulty": "中级",
+      "description": "如何防止 Prompt Leakage（提示词泄露）？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Prompt 泄露",
+        "Prompt Injection",
+        "安全防御"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/security/prompt-leakage-prevention",
+      "file": "docs/question-bank/security/prompt-leakage-prevention.md"
+    },
+    {
+      "slug": "ai-four-layer-architecture",
+      "title": "企业级 AI 四层黄金架构 RAG→Agents→MCP→A2A 是什么？",
+      "category": "system-design",
+      "categoryName": "系统设计",
+      "difficulty": "高级",
+      "description": "企业级 AI 四层黄金架构 RAG→Agents→MCP→A2A 是什么？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "企业级架构",
+        "RAG",
+        "Agent",
+        "MCP",
+        "A2A"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/system-design/ai-four-layer-architecture",
+      "file": "docs/question-bank/system-design/ai-four-layer-architecture.md"
+    },
+    {
+      "slug": "cold-start-data-strategy",
+      "title": "新产品上线没有数据怎么办？如何冷启动？",
+      "category": "system-design",
+      "categoryName": "系统设计",
+      "difficulty": "中级",
+      "description": "新产品上线没有数据怎么办？如何冷启动？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "冷启动",
+        "数据收集",
+        "合成数据",
+        "主动学习"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/system-design/cold-start-data-strategy",
+      "file": "docs/question-bank/system-design/cold-start-data-strategy.md"
+    },
+    {
+      "slug": "enterprise-agent-platform-design",
+      "title": "如何设计一个企业级 AI Agent 平台（类似 Coze/Dify）？",
+      "category": "system-design",
+      "categoryName": "系统设计",
+      "difficulty": "高级",
+      "description": "如何设计一个企业级 AI Agent 平台（类似 Coze/Dify）？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "Agent 平台",
+        "工作流引擎",
+        "Coze",
+        "Dify"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/system-design/enterprise-agent-platform-design",
+      "file": "docs/question-bank/system-design/enterprise-agent-platform-design.md"
+    },
+    {
+      "slug": "intent-routing-design",
+      "title": "用户问题如何路由到 AI 系统？意图识别如何实现？",
+      "category": "system-design",
+      "categoryName": "系统设计",
+      "difficulty": "中级",
+      "description": "用户问题如何路由到 AI 系统？意图识别如何实现？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "意图识别",
+        "路由分发",
+        "模型选型"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/system-design/intent-routing-design",
+      "file": "docs/question-bank/system-design/intent-routing-design.md"
+    },
+    {
+      "slug": "multimodal-rag-design",
+      "title": "如何设计一个多模态 RAG 系统（图文检索）？",
+      "category": "system-design",
+      "categoryName": "系统设计",
+      "difficulty": "高级",
+      "description": "如何设计一个多模态 RAG 系统（图文检索）？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "多模态",
+        "RAG",
+        "图文检索",
+        "CLIP"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/system-design/multimodal-rag-design",
+      "file": "docs/question-bank/system-design/multimodal-rag-design.md"
+    },
+    {
+      "slug": "mcp-core-concepts",
+      "title": "什么是 MCP（Model Context Protocol）？它的三大核心原语是什么？",
+      "category": "tools-mcp",
+      "categoryName": "工具与 MCP",
+      "difficulty": "中级",
+      "description": "什么是 MCP（Model Context Protocol）？它的三大核心原语是什么？问答涵盖原理、工程实践、权衡边界、常见误区与失败场景，帮助系统掌握考点，从容应对面试。",
+      "tags": [
+        "MCP",
+        "Model Context Protocol",
+        "工具协议"
+      ],
+      "updated": "2026-07-29",
+      "url": "/question-bank/tools-mcp/mcp-core-concepts",
+      "file": "docs/question-bank/tools-mcp/mcp-core-concepts.md"
+    }
+  ]
+}

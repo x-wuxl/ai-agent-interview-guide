@@ -7,7 +7,7 @@ keywords:
   - 多Agent
   - Multi-Agent
   - 协作架构
-category: agent-design
+category: multi-agent
 subcategory: 多智能体协作
 tags:
   - 多Agent

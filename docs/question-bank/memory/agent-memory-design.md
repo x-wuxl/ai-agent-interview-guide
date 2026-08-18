@@ -7,7 +7,7 @@ keywords:
   - Agent记忆
   - Memory
   - 短期记忆
-category: agent-design
+category: memory
 subcategory: 记忆系统
 tags:
   - Agent记忆
